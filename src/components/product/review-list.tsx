@@ -30,6 +30,7 @@ export function ReviewList({ reviews, title = 'Customer reviews', emptyText = 'N
                 {review.product_rating && <span className="text-sm tracking-wide text-orange-600" aria-label={`${review.product_rating} out of 5 stars`}>{'★'.repeat(review.product_rating)}<span className="text-slate-300">{'★'.repeat(5 - review.product_rating)}</span></span>}
               </div>
               <p className="mt-4 whitespace-pre-line text-sm leading-6 text-slate-600">{review.body}</p>
+              {review.media.length > 0 && <div className="mt-4 grid grid-cols-2 gap-3">{review.media.map((media) => <img key={media.id} src={media.url} alt={media.alt_text || 'Customer review photo'} className="h-32 w-full rounded-lg object-cover" loading="lazy" />)}</div>}
             </article>
           ))}
         </div>
