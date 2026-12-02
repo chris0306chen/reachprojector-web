@@ -60,21 +60,23 @@ export function getOemApplication(slug: string) {
   return oemApplications.find((application) => application.slug === slug)
 }
 
-export const customerReferencedEngine = {
-  model: 'Ongine OPD25',
-  status: 'Customer-referenced model — supplier verification required',
-  summary: 'The model was named in a customer sourcing request for a compact RGB projection prototype. No public datasheet or official OPD25 listing was found in the sources reviewed.',
+export const customerReferencedPlatform = {
+  model: 'TI DLP230KP',
+  status: 'Customer-referenced DMD platform — optical module matching required',
+  summary: 'DLP230KP is a TI digital micromirror device (DMD), not a complete optical engine. A usable projection assembly still requires a compatible controller, power / LED driver, illumination source, optics, mechanical structure and thermal design.',
   publicReferences: [
-    { label: 'Ongine Technology product page', url: 'https://www.ongine.com.cn/index.php/en/product' },
-    { label: 'TI partner listing for Ongine DLP3010 modules', url: 'https://www.ti.com/tool/ONGIN-3P-DLP3010-D' },
+    { label: 'TI DLP230KP product page', url: 'https://www.ti.com/product/DLP230KP' },
+    { label: 'TI DLP230KP datasheet', url: 'https://www.ti.com/lit/ds/symlink/dlp230kp.pdf' },
+    { label: 'TI third-party optical-module listing', url: 'https://www.ti.com/tool/IVIEW-3P-DLP230KP-D' },
   ],
   confirmedPublicNotes: [
-    'TI publicly lists Ongine OPD20, OPD22, OPD27 and OPD51P as 720p DLP3010 optical modules for mobile projectors.',
-    'The public sources reviewed do not confirm OPD25 specifications, controller compatibility, availability or production status.',
+    'TI identifies DLP230KP as a 0.23-inch HD DMD with 1280 × 720 maximum display resolution and a 960 × 540 micromirror array.',
+    'The DLP230KP chipset uses the DLPC3434 display controller and supports DLPA2000, DLPA2005 or DLPA3000 power / LED drivers.',
+    'TI lists an independent third-party optical-module reference, but does not confirm supplier availability, pricing, sample lead time or suitability for the customer design.',
   ],
   requiredConfirmation: [
-    'Exact manufacturer part number and revision',
-    'Resolution, brightness, throw distance and focus range',
+    'Complete optical-engine supplier and exact module part number',
+    'Illumination source, brightness, throw distance and focus range',
     'Optical-engine dimensions and mounting drawing',
     'Controller board, input interface and power requirements',
     'Sample availability, pricing, MOQ and technical documents',
