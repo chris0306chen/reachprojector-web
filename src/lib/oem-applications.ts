@@ -67,12 +67,12 @@ export const customerReferencedPlatform = {
   publicReferences: [
     { label: 'TI DLP230KP product page', url: 'https://www.ti.com/product/DLP230KP' },
     { label: 'TI DLP230KP datasheet', url: 'https://www.ti.com/lit/ds/symlink/dlp230kp.pdf' },
-    { label: 'TI third-party optical-module listing', url: 'https://www.ti.com/tool/IVIEW-3P-DLP230KP-D' },
+    { label: 'TI optical-module search tool', url: 'https://www.ti.com/tool/DLP-OMM-SEARCH' },
   ],
   confirmedPublicNotes: [
     'TI identifies DLP230KP as a 0.23-inch HD DMD with 1280 × 720 maximum display resolution and a 960 × 540 micromirror array.',
     'The DLP230KP chipset uses the DLPC3434 display controller and supports DLPA2000, DLPA2005 or DLPA3000 power / LED drivers.',
-    'TI lists an independent third-party optical-module reference, but does not confirm supplier availability, pricing, sample lead time or suitability for the customer design.',
+    'TI states that an optical module is required for development and directs designers to its third-party optical-module search tool; it does not confirm supplier availability, pricing, sample lead time or suitability for the customer design.',
   ],
   requiredConfirmation: [
     'Complete optical-engine supplier and exact module part number',
