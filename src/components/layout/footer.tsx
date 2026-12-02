@@ -21,6 +21,8 @@ export function Footer() {
       { href: `/${locale}/about`, label: tNav('about') },
       { href: `/${locale}/contact`, label: tNav('contact') },
       { href: `/${locale}/about`, label: t('whyChooseUs') },
+      { href: `/${locale}/oem-modules`, label: 'OEM Modules' },
+      { href: `/${locale}/professional-projection-mapping`, label: 'Professional AV & Mapping' },
       { href: `/${locale}/contact`, label: t('wholesaleInquiry') },
     ],
     support: [
