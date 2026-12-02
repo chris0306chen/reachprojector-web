@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-require-imports */
 // Opt-in sandbox payment harness. Fixed local PostgreSQL; no email transport.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');

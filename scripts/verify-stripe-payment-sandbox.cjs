@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-require-imports */
 // Real sandbox Checkout + CLI-signed webhook; fixed local DB, synthetic catalog, no email.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');

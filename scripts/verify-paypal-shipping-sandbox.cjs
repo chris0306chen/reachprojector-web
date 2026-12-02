@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-require-imports */
 // Opt-in real sandbox API; synthetic catalog, no capture, database or email.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');

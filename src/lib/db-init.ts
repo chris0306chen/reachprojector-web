@@ -5,6 +5,7 @@
  */
 
 import { getSupabaseClient } from '@/storage/database/supabase-client';
+import type { SupabaseClient } from '@supabase/supabase-js';
 
 let initialized = false;
 
@@ -241,7 +242,7 @@ export async function initializeDatabase(): Promise<void> {
   }
 }
 
-async function createTablesViaREST(supabase: any): Promise<void> {
+async function createTablesViaREST(supabase: SupabaseClient): Promise<void> {
   // 通过 REST API 检查并创建表
   const tables = ['categories', 'subcategories', 'products', 'inquiries', 'orders', 'users', 'shipping_templates'];
   
@@ -255,7 +256,7 @@ async function createTablesViaREST(supabase: any): Promise<void> {
   }
 }
 
-async function seedDataViaREST(supabase: any): Promise<void> {
+async function seedDataViaREST(supabase: SupabaseClient): Promise<void> {
   // 检查 categories 是否为空
   const { data: categories, error } = await supabase.from('categories').select('id').limit(1);
   

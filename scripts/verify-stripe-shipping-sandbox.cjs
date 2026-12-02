@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-require-imports */
 // Explicit opt-in: real Stripe sandbox API, synthetic catalog/shipping fixtures.
 // Does not pay, import database/email modules, or configure webhooks.
 const assert = require('node:assert/strict');
