@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { Mail, Phone, MapPin } from 'lucide-react';
 import { useTranslations, useLocale } from 'next-intl';
+import { usePathname } from 'next/navigation';
 
 const brands = ['XGIMI', 'Hisense', 'JMGO', 'Formovie', 'AWOL Vision', 'Elite Screens', 'Screen Innovations'];
 
@@ -10,6 +11,8 @@ export function Footer() {
   const t = useTranslations('Footer');
   const tNav = useTranslations('nav');
   const locale = useLocale();
+  const pathname = usePathname();
+  const isOemPage = pathname.includes('/oem-modules') || pathname.includes('/oem-projection-modules');
 
   const footerLinks = {
     products: [
@@ -17,7 +20,13 @@ export function Footer() {
       { href: `/${locale}/products?category=projection-screens`, label: t('projectionScreens') },
       { href: `/${locale}/products?category=projector-mounts`, label: t('mountsAccessories') },
     ],
-    company: [
+    company: isOemPage ? [
+      { href: `/${locale}/oem-modules`, label: 'OEM Modules' },
+      { href: `/${locale}/oem-modules/embedded-display`, label: 'Embedded Display Modules' },
+      { href: `/${locale}/professional-projection-mapping`, label: 'Professional AV & Mapping' },
+      { href: `/${locale}/oem-modules#technical-rfq`, label: 'Request technical matching' },
+      { href: `/${locale}/contact`, label: t('technicalSupport') },
+    ] : [
       { href: `/${locale}/about`, label: tNav('about') },
       { href: `/${locale}/contact`, label: tNav('contact') },
       { href: `/${locale}/about`, label: t('whyChooseUs') },
@@ -25,7 +34,12 @@ export function Footer() {
       { href: `/${locale}/professional-projection-mapping`, label: 'Professional AV & Mapping' },
       { href: `/${locale}/contact`, label: t('wholesaleInquiry') },
     ],
-    support: [
+    support: isOemPage ? [
+      { href: `/${locale}/oem-modules`, label: 'OEM application areas' },
+      { href: `/${locale}/oem-modules#technical-rfq`, label: 'Technical RFQ' },
+      { href: `/${locale}/professional-projection-mapping`, label: 'Projection mapping' },
+      { href: `/${locale}/contact`, label: t('technicalSupport') },
+    ] : [
       { href: `/${locale}/guides`, label: tNav('buyingGuides') },
       { href: `/${locale}/order-lookup`, label: 'Track Order' },
       { href: `/${locale}/contact`, label: t('technicalSupport') },
@@ -39,7 +53,7 @@ export function Footer() {
     <footer className="bg-slate-900 text-slate-300">
       {/* Main Footer */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8 lg:gap-12">
+        <div className={`grid grid-cols-1 md:grid-cols-2 ${isOemPage ? 'lg:grid-cols-3' : 'lg:grid-cols-5'} gap-8 lg:gap-12`}>
           {/* Brand Column */}
           <div className="lg:col-span-2">
             <div className="flex items-center gap-2 mb-4">
@@ -56,7 +70,7 @@ export function Footer() {
               </div>
             </div>
             <p className="text-sm text-slate-400 mb-6 max-w-sm leading-relaxed">
-              {t('description')}
+              {isOemPage ? 'Projection modules, optical engines and driver boards for equipment manufacturers.' : t('description')}
             </p>
             <div className="space-y-2">
               <div className="flex items-center gap-2 text-sm text-slate-400 mb-3">
@@ -78,7 +92,7 @@ export function Footer() {
           </div>
 
           {/* Products */}
-          <div>
+          {!isOemPage && <div>
             <h3 className="text-sm font-semibold text-white uppercase tracking-wider mb-4">{t('products')}</h3>
             <ul className="space-y-2.5">
               {footerLinks.products.map((link, idx) => (
@@ -89,7 +103,7 @@ export function Footer() {
                 </li>
               ))}
             </ul>
-          </div>
+          </div>}
 
           {/* Company */}
           <div>
@@ -121,7 +135,7 @@ export function Footer() {
         </div>
 
         {/* Brands */}
-        <div className="mt-12 pt-8 border-t border-slate-800">
+        {!isOemPage && <div className="mt-12 pt-8 border-t border-slate-800">
           <p className="text-xs text-slate-500 uppercase tracking-wider mb-4">{t('authorizedDealer')}</p>
           <div className="flex flex-wrap gap-6">
             {brands.map((brand) => (
@@ -130,7 +144,7 @@ export function Footer() {
               </span>
             ))}
           </div>
-        </div>
+        </div>}
       </div>
 
       {/* Bottom Bar */}

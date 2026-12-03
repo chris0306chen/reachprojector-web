@@ -80,8 +80,8 @@ export const oemReferenceConfigurations: OemReferenceConfiguration[] = []
 
 export const customerReferencedPlatform = {
   model: 'TI DLP230KP',
-  status: 'Customer-referenced DMD platform — configuration matching available on request',
-  summary: 'DLP230KP is a TI digital micromirror device (DMD) platform that pairs with a compatible controller, power / LED driver, illumination source, optics, mechanical structure and thermal design for a complete projection assembly.',
+  status: 'Compact HD DMD platform for embedded projection development.',
+  summary: 'DLP230KP is a digital micromirror device (DMD) platform for compact projection designs. A complete assembly pairs the DMD with the controller, illumination, optics, power and thermal architecture selected for the application.',
   confirmedPublicNotes: [
     'DLP230KP is a 0.23-inch HD DMD platform with 1280 × 720 maximum display resolution and a 960 × 540 micromirror array.',
     'The platform uses the DLPC3434 display controller and supports DLPA2000, DLPA2005 or DLPA3000 power / LED drivers.',
