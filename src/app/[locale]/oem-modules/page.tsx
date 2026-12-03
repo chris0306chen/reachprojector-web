@@ -3,10 +3,15 @@ import Link from 'next/link'
 import { ArrowRight, CircuitBoard, Factory, GraduationCap, Printer, ScanLine } from 'lucide-react'
 import { customerReferencedPlatform, oemApplications } from '@/lib/oem-applications'
 import OEMInquiryForm from '@/components/b2b/OEMInquiryForm'
+import { buildLocalizedAlternates } from '@/lib/seo'
 
-export const metadata: Metadata = {
-  title: 'OEM Projection Modules for Equipment Manufacturers | REACH PROJECTOR',
-  description: 'Optical engines, embedded projection modules and driver boards for equipment manufacturers. Samples available.',
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params
+  return {
+    title: 'OEM Projection Modules for Equipment Manufacturers | REACH PROJECTOR',
+    description: 'Optical engines, embedded projection modules and driver boards for equipment manufacturers. Samples available.',
+    alternates: buildLocalizedAlternates(locale, '/oem-modules'),
+  }
 }
 
 const icons = [CircuitBoard, Printer, Factory, GraduationCap, ScanLine]
