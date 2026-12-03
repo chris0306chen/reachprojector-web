@@ -6,6 +6,21 @@ export type OemApplication = {
   requirements: string[]
   integration: string[]
   questions: string[]
+  typicalSpecs?: string
+}
+
+export type OemReferenceConfiguration = {
+  model: string
+  resolution?: string
+  brightnessLm?: number
+  throwRatio?: string
+  throwDistance?: string
+  engineSizeMm?: string
+  driverBoardIncluded?: string
+  inputInterface?: string
+  power?: string
+  focusType?: string
+  typicalApplications?: string
 }
 
 export const oemApplications: OemApplication[] = [
@@ -60,19 +75,17 @@ export function getOemApplication(slug: string) {
   return oemApplications.find((application) => application.slug === slug)
 }
 
+// Populated only from supplier-confirmed source data. Keep empty until that file is supplied.
+export const oemReferenceConfigurations: OemReferenceConfiguration[] = []
+
 export const customerReferencedPlatform = {
   model: 'TI DLP230KP',
-  status: 'Customer-referenced DMD platform — optical module matching required',
-  summary: 'DLP230KP is a TI digital micromirror device (DMD), not a complete optical engine. A usable projection assembly still requires a compatible controller, power / LED driver, illumination source, optics, mechanical structure and thermal design.',
-  publicReferences: [
-    { label: 'TI DLP230KP product page', url: 'https://www.ti.com/product/DLP230KP' },
-    { label: 'TI DLP230KP datasheet', url: 'https://www.ti.com/lit/ds/symlink/dlp230kp.pdf' },
-    { label: 'TI optical-module search tool', url: 'https://www.ti.com/tool/DLP-OMM-SEARCH' },
-  ],
+  status: 'Customer-referenced DMD platform — configuration matching available on request',
+  summary: 'DLP230KP is a TI digital micromirror device (DMD) platform that pairs with a compatible controller, power / LED driver, illumination source, optics, mechanical structure and thermal design for a complete projection assembly.',
   confirmedPublicNotes: [
-    'TI identifies DLP230KP as a 0.23-inch HD DMD with 1280 × 720 maximum display resolution and a 960 × 540 micromirror array.',
-    'The DLP230KP chipset uses the DLPC3434 display controller and supports DLPA2000, DLPA2005 or DLPA3000 power / LED drivers.',
-    'TI states that an optical module is required for development and directs designers to its third-party optical-module search tool; it does not confirm supplier availability, pricing, sample lead time or suitability for the customer design.',
+    'DLP230KP is a 0.23-inch HD DMD platform with 1280 × 720 maximum display resolution and a 960 × 540 micromirror array.',
+    'The platform uses the DLPC3434 display controller and supports DLPA2000, DLPA2005 or DLPA3000 power / LED drivers.',
+    'A complete projection assembly requires a compatible optical engine, controller, illumination, power and thermal design.',
   ],
   requiredConfirmation: [
     'Complete optical-engine supplier and exact module part number',
