@@ -20,6 +20,7 @@ export default function OEMInquiryForm({ selectedModel = '' }: OEMInquiryFormPro
     const interfaces = form.getAll('inputInterface').map(String).join(', ')
     const message = [
       `Selected model: ${model || 'Not specified'}`,
+      `Country / region: ${String(form.get('countryRegion') || '')}`,
       `Application type: ${applicationType}`,
       `Resolution: ${String(form.get('resolution') || '')}`,
       `Brightness target (lm): ${String(form.get('brightnessTarget') || '')}`,
@@ -56,6 +57,7 @@ export default function OEMInquiryForm({ selectedModel = '' }: OEMInquiryFormPro
         <label className={fieldLabel}>Contact name *<input required name="contactName" className={inputClass} autoComplete="name" /></label>
         <label className={fieldLabel}>Work email *<input required type="email" name="email" className={inputClass} autoComplete="email" /></label>
         <label className={fieldLabel}>Company *<input required name="company" className={inputClass} autoComplete="organization" /></label>
+        <label className={fieldLabel}>Country / region<input name="countryRegion" className={inputClass} autoComplete="country-name" /></label>
         <label className={fieldLabel}>Application type *<select required name="applicationType" className={inputClass} defaultValue=""><option value="" disabled>Select one</option><option>Embedded display</option><option>3D printing</option><option>Work guidance</option><option>Interactive education</option><option>Logo projection</option><option>Other</option></select></label>
         <label className={fieldLabel}>Resolution<select name="resolution" className={inputClass} defaultValue=""><option value="" disabled>Select one</option><option>854×480</option><option>960×540</option><option>1280×720</option><option>1920×1080</option><option>Other</option></select></label>
         <label className={fieldLabel}>Brightness target (lm)<input type="number" min="0" name="brightnessTarget" className={inputClass} /></label>
@@ -70,6 +72,7 @@ export default function OEMInquiryForm({ selectedModel = '' }: OEMInquiryFormPro
         <label className={`${fieldLabel} sm:col-span-2`}>Technical file (PDF, PNG or JPG; max 10 MB)<input type="file" name="file" accept="application/pdf,image/png,image/jpeg" className="mt-2 block w-full text-sm text-slate-600 file:mr-4 file:rounded-lg file:border-0 file:bg-slate-100 file:px-4 file:py-2 file:font-semibold file:text-slate-700 hover:file:bg-slate-200" /></label>
       </div>
       <p className="text-xs leading-5 text-slate-500">Specifications and pricing are confirmed per project. Samples available on request.</p>
+      <label className="flex items-start gap-3 text-xs leading-5 text-slate-600"><input required type="checkbox" name="privacyConsent" className="mt-1 h-4 w-4 shrink-0 accent-orange-500" />We use your details only to respond to this inquiry.</label>
       <button disabled={status === 'submitting'} className="inline-flex min-h-12 items-center justify-center rounded-lg bg-orange-500 px-5 py-3 text-sm font-semibold text-white transition hover:bg-orange-600 disabled:cursor-not-allowed disabled:opacity-60">{status === 'submitting' ? 'Sending…' : 'Request technical matching'}</button>
       {status === 'error' && <p className="text-sm text-red-600" role="alert">We could not send the request. Please try again or use WhatsApp.</p>}
     </form>

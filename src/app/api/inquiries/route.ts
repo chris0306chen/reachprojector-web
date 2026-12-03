@@ -33,7 +33,7 @@ function sendInquiryNotification(inquiry: {
       <table style="width: 100%; border-collapse: collapse; margin: 16px 0;">
         <tr>
           <td style="padding: 8px 12px; background: #f8fafc; font-weight: 600; width: 120px; border: 1px solid #e2e8f0;">Name</td>
-          <td style="padding: 8px 12px; border: 1px solid #e2e8f0;">${inquiry.name}</td>
+          <td style="padding: 8px 12px; border: 1px solid #e2e8f0;">${safe.name}</td>
         </tr>
         <tr>
           <td style="padding: 8px 12px; background: #f8fafc; font-weight: 600; border: 1px solid #e2e8f0;">Email</td>
@@ -104,13 +104,16 @@ export async function POST(request: Request) {
       body = await request.json();
     }
 
-    const { name, email, company, message, subject, inquiry_type } = body as Record<string, string | undefined>;
+    const { name, email, company, message, subject, inquiry_type, privacyConsent } = body as Record<string, string | undefined>;
 
     if (!name || !email || !message) {
       return NextResponse.json(
         { error: 'Name, email, and message are required' },
         { status: 400 }
       );
+    }
+    if (inquiry_type === 'oem' && privacyConsent !== 'on') {
+      return NextResponse.json({ error: 'Privacy consent is required for OEM inquiries' }, { status: 400 });
     }
 
     const inquiry = await createInquiry({

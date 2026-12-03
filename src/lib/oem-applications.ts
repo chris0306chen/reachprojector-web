@@ -36,7 +36,7 @@ export const oemApplications: OemApplication[] = [
   {
     slug: '3d-printing',
     title: '3D Printing Projection',
-    summary: 'Technical sourcing for projection engines used in resin-curing and imaging systems, subject to optical and wavelength verification.',
+    summary: 'Projection engines for resin-curing and imaging systems.',
     fit: 'Suitability depends on the light source, wavelength, pixel size, exposure profile, resin and build area. Those facts must be confirmed before a recommendation.',
     requirements: ['Light source and wavelength', 'Pixel size and projected build area', 'Exposure control and uniformity', 'Optical working distance', 'Controller and image input'],
     integration: ['Optical alignment and calibration', 'Thermal management around the light source', 'Exposure timing and grayscale control', 'Safety enclosure and service access'],
