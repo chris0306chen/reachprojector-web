@@ -1,6 +1,7 @@
 'use client'
 
 import { FormEvent, useState } from 'react'
+import { useLocale } from 'next-intl'
 
 const inputClass = 'mt-2 w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20'
 const fieldLabel = 'text-sm font-medium text-slate-700'
@@ -9,6 +10,7 @@ type OEMInquiryFormProps = { selectedModel?: string }
 
 export default function OEMInquiryForm({ selectedModel = '' }: OEMInquiryFormProps) {
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle')
+  const locale = useLocale()
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -72,7 +74,7 @@ export default function OEMInquiryForm({ selectedModel = '' }: OEMInquiryFormPro
         <label className={`${fieldLabel} sm:col-span-2`}>Technical file (PDF, PNG or JPG; max 10 MB)<input type="file" name="file" accept="application/pdf,image/png,image/jpeg" className="mt-2 block w-full text-sm text-slate-600 file:mr-4 file:rounded-lg file:border-0 file:bg-slate-100 file:px-4 file:py-2 file:font-semibold file:text-slate-700 hover:file:bg-slate-200" /></label>
       </div>
       <p className="text-xs leading-5 text-slate-500">Specifications and pricing are confirmed per project. Samples available on request.</p>
-      <label className="flex items-start gap-3 text-xs leading-5 text-slate-600"><input required type="checkbox" name="privacyConsent" className="mt-1 h-4 w-4 shrink-0 accent-orange-500" />We use your details only to respond to this inquiry.</label>
+      <label className="flex items-start gap-3 text-xs leading-5 text-slate-600"><input required type="checkbox" name="privacyConsent" className="mt-1 h-4 w-4 shrink-0 accent-orange-500" onInvalid={(event) => event.currentTarget.setCustomValidity('Please agree before submitting.')} onChange={(event) => event.currentTarget.setCustomValidity('')} /> <span>I agree to be contacted about this inquiry. <a href={`/${locale}/privacy`} className="font-medium text-slate-700 underline underline-offset-2 hover:text-orange-700">Privacy Policy</a></span></label>
       <button disabled={status === 'submitting'} className="inline-flex min-h-12 items-center justify-center rounded-lg bg-orange-500 px-5 py-3 text-sm font-semibold text-white transition hover:bg-orange-600 disabled:cursor-not-allowed disabled:opacity-60">{status === 'submitting' ? 'Sending…' : 'Request technical matching'}</button>
       {status === 'error' && <p className="text-sm text-red-600" role="alert">We could not send the request. Please try again or use WhatsApp.</p>}
     </form>

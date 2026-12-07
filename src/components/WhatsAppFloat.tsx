@@ -45,7 +45,7 @@ export function WhatsAppFloat() {
   const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
 
   return (
-    <div className={`fixed z-50 flex items-end gap-3 ${isOemPage ? 'bottom-20 end-4 sm:bottom-8 sm:end-6' : 'bottom-6 end-6'}`}>
+    <div className={`fixed z-50 flex items-end gap-3 ${isOemPage ? 'bottom-24 end-4 sm:bottom-12 sm:end-8' : 'bottom-6 end-6'}`}>
       <div
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}
