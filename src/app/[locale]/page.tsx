@@ -154,6 +154,16 @@ export default async function HomePage() {
                 </span>
                 <ArrowRight className="h-5 w-5 text-orange-400 transition-transform group-hover:translate-x-1" aria-hidden="true" />
               </Link>
+              <Link
+                href={`/${locale}/oem-modules`}
+                className="group flex items-center justify-between bg-slate-950/85 px-5 py-4 transition hover:bg-slate-900 focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-orange-400"
+              >
+                <span>
+                  <span className="block text-sm font-semibold">OEM Modules</span>
+                  <span className="mt-1 block text-xs text-slate-300">For equipment manufacturers and product teams</span>
+                </span>
+                <ArrowRight className="h-5 w-5 text-orange-400 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+              </Link>
             </div>
           </div>
         </section>
@@ -376,13 +386,22 @@ export default async function HomePage() {
               <h2 className="text-balance text-3xl font-bold tracking-[-0.025em] sm:text-4xl">{t('b2b.title')}</h2>
               <p className="mt-4 max-w-[65ch] text-base leading-7 text-orange-950/85">{t('b2b.description')}</p>
             </div>
-            <Link
-              href="/wholesale"
-              className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-lg bg-slate-950 px-7 py-3 font-semibold text-white transition hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-slate-950 active:translate-y-px"
-            >
-              {t('b2b.cta')}
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
+            <div className="flex shrink-0 flex-wrap gap-3">
+              <Link
+                href={`/${locale}/oem-modules`}
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-slate-950 px-6 py-3 font-semibold text-white transition hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-slate-950 active:translate-y-px"
+              >
+                OEM Modules
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+              <Link
+                href="/wholesale"
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-orange-950/30 px-6 py-3 font-semibold text-orange-950 transition hover:bg-orange-400 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-950 active:translate-y-px"
+              >
+                {t('b2b.cta')}
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </div>
           </div>
         </section>
 
