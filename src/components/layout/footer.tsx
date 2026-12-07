@@ -23,9 +23,11 @@ export function Footer() {
     company: isOemPage ? [
       { href: `/${locale}/oem-modules`, label: 'OEM Modules' },
       { href: `/${locale}/oem-modules/embedded-display`, label: 'Embedded Display Modules' },
-      { href: `/${locale}/professional-projection-mapping`, label: 'Professional AV & Mapping' },
+      { href: `/${locale}/oem-modules/3d-printing`, label: '3D Printing Projection' },
+      { href: `/${locale}/oem-modules/industrial-work-guidance`, label: 'Industrial Work Guidance' },
+      { href: `/${locale}/oem-modules/interactive-education`, label: 'Interactive Education Equipment' },
+      { href: `/${locale}/oem-modules/logo-projection`, label: 'Logo Projection' },
       { href: `/${locale}/oem-modules#technical-rfq`, label: 'Request technical matching' },
-      { href: `/${locale}/contact`, label: t('technicalSupport') },
     ] : [
       { href: `/${locale}/about`, label: tNav('about') },
       { href: `/${locale}/contact`, label: tNav('contact') },
@@ -35,10 +37,10 @@ export function Footer() {
       { href: `/${locale}/contact`, label: t('wholesaleInquiry') },
     ],
     support: isOemPage ? [
-      { href: `/${locale}/oem-modules`, label: 'OEM application areas' },
-      { href: `/${locale}/oem-modules#technical-rfq`, label: 'Technical RFQ' },
-      { href: `/${locale}/professional-projection-mapping`, label: 'Projection mapping' },
       { href: `/${locale}/contact`, label: t('technicalSupport') },
+      { href: `/${locale}/contact`, label: tNav('contact') },
+      { href: `/${locale}/privacy`, label: 'Privacy' },
+      { href: `/${locale}/terms`, label: 'Terms' },
     ] : [
       { href: `/${locale}/guides`, label: tNav('buyingGuides') },
       { href: `/${locale}/order-lookup`, label: 'Track Order' },
@@ -48,6 +50,16 @@ export function Footer() {
       { href: `/${locale}/returns-refunds`, label: t('returnsRefunds') },
     ],
   };
+
+  const socialLinks = isOemPage ? [
+    { href: 'https://www.facebook.com/profile.php?id=61593933420278', label: 'Facebook' },
+    { href: 'https://www.instagram.com/reachprojector/', label: 'Instagram' },
+    { href: 'https://www.linkedin.com/in/chris-chen-488993186/?locale=en', label: 'LinkedIn' },
+  ] : [
+    { href: 'https://facebook.com', label: 'Facebook' },
+    { href: 'https://instagram.com', label: 'Instagram' },
+    { href: 'https://linkedin.com', label: 'LinkedIn' },
+  ];
 
   return (
     <footer className="bg-slate-900 text-slate-300">
@@ -107,7 +119,7 @@ export function Footer() {
 
           {/* Company */}
           <div>
-            <h3 className="text-sm font-semibold text-white uppercase tracking-wider mb-4">{t('company')}</h3>
+            <h3 className="text-sm font-semibold text-white uppercase tracking-wider mb-4">{isOemPage ? 'OEM' : t('company')}</h3>
             <ul className="space-y-2.5">
               {footerLinks.company.map((link, idx) => (
                 <li key={`company-${idx}`}>
@@ -121,7 +133,7 @@ export function Footer() {
 
           {/* Support */}
           <div>
-            <h3 className="text-sm font-semibold text-white uppercase tracking-wider mb-4">{t('support')}</h3>
+            <h3 className="text-sm font-semibold text-white uppercase tracking-wider mb-4">{isOemPage ? 'Company' : t('support')}</h3>
             <ul className="space-y-2.5">
               {footerLinks.support.map((link, idx) => (
                 <li key={`support-${idx}`}>
@@ -160,15 +172,7 @@ export function Footer() {
             <Link href={`/${locale}/terms`} className="text-xs text-slate-500 hover:text-orange-400 transition-colors">
               Terms
             </Link>
-            <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" className="text-xs text-slate-500 hover:text-orange-400 transition-colors">
-              Facebook
-            </a>
-            <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" className="text-xs text-slate-500 hover:text-orange-400 transition-colors">
-              Instagram
-            </a>
-            <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" className="text-xs text-slate-500 hover:text-orange-400 transition-colors">
-              LinkedIn
-            </a>
+            {socialLinks.map((link) => <a key={link.label} href={link.href} target="_blank" rel="noopener noreferrer" className="text-xs text-slate-500 hover:text-orange-400 transition-colors">{link.label}</a>)}
           </div>
         </div>
       </div>
