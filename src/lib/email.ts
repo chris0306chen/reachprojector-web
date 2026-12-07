@@ -11,6 +11,7 @@ export interface SendEmailOptions {
   replyTo?: string;
   cc?: string | string[];
   bcc?: string | string[];
+  attachments?: Array<{ filename: string; content: string }>;
 }
 
 export interface SendEmailResult {
@@ -40,6 +41,7 @@ export async function sendEmail(options: SendEmailOptions): Promise<SendEmailRes
   if (options.replyTo) payload.reply_to = options.replyTo;
   if (options.cc) payload.cc = Array.isArray(options.cc) ? options.cc : [options.cc];
   if (options.bcc) payload.bcc = Array.isArray(options.bcc) ? options.bcc : [options.bcc];
+  if (options.attachments?.length) payload.attachments = options.attachments;
 
   const response = await fetch(RESEND_API_URL, {
     method: 'POST',

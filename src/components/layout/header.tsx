@@ -132,8 +132,16 @@ export function Header({ categories = [] }: { categories?: HeaderCategory[] }) {
       ],
     },
     {
-      href: `/${locale}/oem-projection-modules`,
       label: t('oemOdmProjectors'),
+      sectionLabel: 'OEM APPLICATIONS',
+      children: [
+        { href: `/${locale}/oem-modules`, label: 'OEM Modules overview' },
+        { href: `/${locale}/oem-modules/embedded-display`, label: 'Embedded Display Modules' },
+        { href: `/${locale}/oem-modules/3d-printing`, label: '3D Printing Projection' },
+        { href: `/${locale}/oem-modules/industrial-work-guidance`, label: 'Industrial Work Guidance' },
+        { href: `/${locale}/oem-modules/interactive-education`, label: 'Interactive Education Equipment' },
+        { href: `/${locale}/oem-modules/logo-projection`, label: 'Logo Projection' },
+      ],
     },
     {
       href: `/${locale}/professional-projection-mapping`,
