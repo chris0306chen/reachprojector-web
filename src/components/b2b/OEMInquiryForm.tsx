@@ -48,6 +48,7 @@ export default function OEMInquiryForm({ selectedModel = '', selectedApplication
 
     try {
       form.set('message', message)
+      form.set('name', String(form.get('contactName') || ''))
       form.set('subject', `OEM technical inquiry: ${model || applicationType}`)
       form.set('inquiry_type', 'oem')
       const file = form.get('file')
