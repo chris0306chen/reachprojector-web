@@ -2,7 +2,7 @@
 
 import { useState, useEffect, type FormEvent } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { Menu, X, Search, ChevronDown, Store, Building2 } from 'lucide-react';
 import { LanguageSwitcher } from './language-switcher';
@@ -35,12 +35,14 @@ interface HeaderCategory {
 export function Header({ categories = [] }: { categories?: HeaderCategory[] }) {
   const locale = useLocale();
   const router = useRouter();
+  const pathname = usePathname();
   const t = useTranslations('nav');
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
   const [openMobileDropdown, setOpenMobileDropdown] = useState<string | null>(null);
-  const [businessMode, setBusinessMode] = useState<BusinessMode>('retail');
+  const isOemRoute = pathname.includes('/oem-modules');
+  const [businessMode, setBusinessMode] = useState<BusinessMode>(isOemRoute ? 'b2b' : 'retail');
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -51,6 +53,10 @@ export function Header({ categories = [] }: { categories?: HeaderCategory[] }) {
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
+
+  useEffect(() => {
+    setBusinessMode(isOemRoute ? 'b2b' : 'retail');
+  }, [isOemRoute]);
 
   // Close mobile menu on route change / resize
   useEffect(() => {
@@ -132,13 +138,21 @@ export function Header({ categories = [] }: { categories?: HeaderCategory[] }) {
       ],
     },
     {
-      href: `/${locale}/oem-projection-modules`,
       label: t('oemOdmProjectors'),
+      sectionLabel: 'OEM APPLICATIONS',
+      children: [
+        { href: `/${locale}/oem-modules`, label: 'OEM Modules overview' },
+        { href: `/${locale}/oem-modules/embedded-display`, label: 'Embedded Display Modules' },
+        { href: `/${locale}/oem-modules/3d-printing`, label: '3D Printing Projection' },
+        { href: `/${locale}/oem-modules/industrial-work-guidance`, label: 'Industrial Work Guidance' },
+        { href: `/${locale}/oem-modules/interactive-education`, label: 'Interactive Education Equipment' },
+        { href: `/${locale}/oem-modules/logo-projection`, label: 'Logo Projection' },
+      ],
     },
-    {
+    ...(!isOemRoute ? [{
       href: `/${locale}/professional-projection-mapping`,
       label: 'Professional AV & Mapping',
-    },
+    }] : []),
     {
       href: `/${locale}/contact`,
       label: t('partnerWithUs'),
@@ -347,7 +361,7 @@ export function Header({ categories = [] }: { categories?: HeaderCategory[] }) {
 
             {/* CTA Button */}
             <Link
-              href={businessMode === 'b2b' ? `/${locale}/contact` : `/${locale}/products`}
+              href={businessMode === 'b2b' ? `/${locale}/oem-modules#technical-rfq` : `/${locale}/products`}
               className="hidden sm:inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-orange-500 hover:bg-orange-600 rounded-lg transition-colors"
             >
               {businessMode === 'b2b' ? t('getQuote') : t('shopNow')}
@@ -487,7 +501,7 @@ export function Header({ categories = [] }: { categories?: HeaderCategory[] }) {
 
             <div className="pt-3 border-t border-slate-200">
               <Link
-                href={businessMode === 'b2b' ? `/${locale}/contact` : `/${locale}/products`}
+                href={businessMode === 'b2b' ? `/${locale}/oem-modules#technical-rfq` : `/${locale}/products`}
                 className="block w-full text-center py-2.5 text-sm font-medium text-white bg-orange-500 rounded-lg"
                 onClick={() => setIsMobileMenuOpen(false)}
               >
