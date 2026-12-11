@@ -124,10 +124,6 @@ export function Header({ categories = [] }: { categories?: HeaderCategory[] }) {
           label: t('buyingGuides'),
         },
         {
-          href: `/${locale}/solutions`,
-          label: t('compatibilityGuide'),
-        },
-        {
           href: `/${locale}/shipping-policy`,
           label: t('installationGuides'),
         },
