@@ -73,7 +73,7 @@ export interface ProductFilters {
   isBestseller?: boolean;
   isNewArrival?: boolean;
   isFeatured?: boolean;
-  sortBy?: 'newest' | 'price_asc' | 'price_desc' | 'name';
+  sortBy?: 'newest' | 'price_asc' | 'price_desc' | 'name' | 'featured';
   page?: number;
   pageSize?: number;
 }
@@ -191,6 +191,10 @@ export async function getProducts(filters: ProductFilters = {}): Promise<Product
   }
 
   switch (sortBy) {
+    case 'featured':
+      query = query.order('is_featured', { ascending: false, nullsFirst: false })
+        .order('created_at', { ascending: false }).order('id');
+      break;
     case 'price_asc':
       query = query.order('price', { ascending: true });
       break;

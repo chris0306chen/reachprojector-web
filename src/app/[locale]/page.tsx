@@ -22,8 +22,7 @@ export const dynamic = 'force-dynamic';
 export default async function HomePage() {
   const t = await getTranslations('home');
   const locale = await getLocale();
-  const featured = await getProducts({ isFeatured: true, pageSize: 8 });
-  const selection = featured.products.length ? featured : await getProducts({ pageSize: 8 });
+  const selection = await getProducts({ sortBy: 'featured', pageSize: 4 });
 
   const categories = [
     {
