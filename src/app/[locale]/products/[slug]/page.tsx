@@ -1,3 +1,4 @@
+import { cleanPublicProductText } from '@/lib/public-product-copy';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
@@ -16,8 +17,15 @@ interface ProductDetailPageProps {
 }
 
 async function localizedProduct(locale: string, slug: string) {
-  const product = await getProductBySlug(slug);
-  if (!product || locale !== 'ru') return product;
+  const raw = await getProductBySlug(slug);
+  if (!raw) return null;
+  const product = {
+    ...raw,
+    description: cleanPublicProductText(raw.description),
+    short_description: cleanPublicProductText(raw.short_description),
+    meta_description: cleanPublicProductText(raw.meta_description),
+  };
+  if (locale !== 'ru') return product;
   const t = await getTranslations({ locale, namespace: 'products.items' });
   if (!t.has(`${slug}.name`) || !t.has(`${slug}.shortDescription`)) return product;
   const name = t(`${slug}.name`);

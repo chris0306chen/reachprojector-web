@@ -1,7 +1,13 @@
+import { buildLocalizedAlternates } from '@/lib/seo';
 import { Suspense } from 'react';
 import { ContactForm } from './contact-form';
 import { Mail, Phone, MapPin, MessageCircle, Clock } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  return { alternates: buildLocalizedAlternates(locale, '/contact') };
+}
 
 export const dynamic = 'force-dynamic';
 

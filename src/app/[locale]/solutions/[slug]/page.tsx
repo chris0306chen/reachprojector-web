@@ -1,3 +1,4 @@
+import { buildLocalizedAlternates } from '@/lib/seo';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -27,6 +28,7 @@ export async function generateMetadata({
   if (!scene) return {};
   const localizedScene = getLocalizedSceneDetails(locale, slug, scene);
   return {
+    alternates: buildLocalizedAlternates(locale, `/solutions/${slug}`),
     title: `${getLocalizedSceneTitle(locale, slug, scene.title)} | REACH PROJECTOR`,
     description: localizedScene.description,
   };

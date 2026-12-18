@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import { buildLocalizedAlternates, generateItemListSchema } from '@/lib/seo';
 import Link from 'next/link';
-import { getProducts, getCategories, getBrands } from '@/lib/data-service';
+import { getProducts, getStorefrontCategories, getBrands } from '@/lib/data-service';
+import { redirect } from 'next/navigation';
 import { ProductsClient } from './products-client';
 import { getTranslations } from 'next-intl/server';
 import { SlidersHorizontal } from 'lucide-react';
@@ -9,8 +10,8 @@ import { SlidersHorizontal } from 'lucide-react';
 export const dynamic = 'force-dynamic';
 
 const CATEGORY_META: Record<string, { title: string; description: string; keywords: string[] }> = {
-  '4k-laser-projectors': {
-    title: '4K Laser Projectors | Compare XGIMI, Hisense & JMGO',
+  'projectors': {
+    title: 'Projectors | REACH PROJECTOR',
     description: 'Compare 4K laser projectors by brightness, throw type, room fit and regional configuration. Retail purchasing and business quotations are available.',
     keywords: ['4k laser projector', 'compare 4k projectors', 'xgimi 4k projector', 'hisense 4k laser'],
   },
@@ -19,7 +20,7 @@ const CATEGORY_META: Record<string, { title: string; description: string; keywor
     description: 'Compare ultra-short-throw projectors and laser TVs by screen compatibility, room light, image size and installation requirements.',
     keywords: ['ust laser tv', 'ultra short throw projector', 'hisense laser tv', 'formovie theater'],
   },
-  'projector-mounts': {
+  'projector-mounts-stands': {
     title: 'Projector Mounts | Ceiling, Wall & Floor Stands',
     description: 'Choose projector mounts and stands by projector type, placement, adjustment range and installation requirements.',
     keywords: ['projector mount', 'projector bracket', 'ceiling projector mount', 'UST projector stand'],
@@ -32,9 +33,8 @@ const CATEGORY_META: Record<string, { title: string; description: string; keywor
 }
 
 const PRIMARY_CATEGORY_SLUGS = [
-  '4k-laser-projectors',
-  'ust-laser-tv',
-  'projector-mounts',
+  'projectors',
+  'projector-mounts-stands',
   'projection-screens',
 ] as const;
 
@@ -61,9 +61,14 @@ interface ProductsPageProps {
   }>;
 }
 
-export default async function ProductsPage({ searchParams }: ProductsPageProps) {
+export default async function ProductsPage({ params: routeParams, searchParams }: ProductsPageProps) {
+  const { locale } = await routeParams;
   const t = await getTranslations('products');
   const params = await searchParams;
+  if (params.category === '4k-laser-projectors' || params.category === 'projector-mounts') {
+    const category = params.category === 'projector-mounts' ? 'projector-mounts-stands' : 'projectors';
+    redirect(`/${locale}/products?${new URLSearchParams({ ...params, category })}`);
+  }
   const page = parseInt(params.page || '1');
   const sortBy = (params.sort as 'newest' | 'price_asc' | 'price_desc' | 'name') || 'newest';
 
@@ -78,7 +83,7 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
       page,
       pageSize: 12,
     }),
-    getCategories(),
+    getStorefrontCategories(),
     getBrands(),
   ]);
 
@@ -98,7 +103,7 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
         <h3 className="text-sm font-semibold text-slate-950">{t('filters.category')}</h3>
         <div className="mt-3 flex flex-wrap gap-2 lg:block lg:space-y-1">
           <Link
-            href="/products"
+            href={`/${locale}/products`}
             className={`block rounded-lg px-3 py-2 text-sm transition ${
               !params.category
                 ? 'bg-slate-950 font-semibold text-white'
@@ -115,7 +120,7 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
                 <summary className={`flex cursor-pointer list-none items-center justify-between rounded-lg px-3 py-2 text-sm transition marker:content-none ${
                   isActive ? 'bg-slate-100 font-semibold text-slate-950' : 'text-slate-700 hover:bg-slate-100 hover:text-slate-950'
                 }`}>
-                  <Link href={`/products?category=${category.slug}`} className="min-w-0 flex-1">
+                  <Link href={`/${locale}/products?category=${category.slug}`} className="min-w-0 flex-1">
                     {category.name}
                   </Link>
                   {children.length > 0 && <span aria-hidden="true" className="ms-3 text-slate-400 transition group-open:rotate-180">⌄</span>}
@@ -125,7 +130,7 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
                     {children.map((child) => (
                       <Link
                         key={child.slug}
-                        href={`/products?category=${child.slug}`}
+                        href={`/${locale}/products?category=${child.slug}`}
                         className={`block rounded-lg px-3 py-2 text-sm transition ${
                           params.category === child.slug
                             ? 'bg-slate-950 font-semibold text-white'
@@ -149,7 +154,7 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
           {brands.map((brand) => (
             <Link
               key={brand}
-              href={`/products?brand=${encodeURIComponent(brand)}${params.category ? `&category=${params.category}` : ''}`}
+              href={`/${locale}/products?brand=${encodeURIComponent(brand)}${params.category ? `&category=${params.category}` : ''}`}
               className={`block rounded-lg px-3 py-2 text-sm transition ${
                 params.brand === brand
                   ? 'bg-orange-50 font-semibold text-orange-700'
@@ -174,7 +179,7 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
           ].map((range) => (
             <Link
               key={range.label}
-              href={`/products?minPrice=${range.min}${range.max ? `&maxPrice=${range.max}` : ''}${params.category ? `&category=${params.category}` : ''}`}
+              href={`/${locale}/products?minPrice=${range.min}${range.max ? `&maxPrice=${range.max}` : ''}${params.category ? `&category=${params.category}` : ''}`}
               className="block rounded-lg px-3 py-2 text-sm text-slate-600 transition hover:bg-slate-100 hover:text-slate-950"
             >
               {range.label}
@@ -190,7 +195,7 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
       <div className="border-b border-slate-200 bg-white">
         <div className="mx-auto max-w-7xl px-4 py-3 sm:px-6 lg:px-8">
           <nav className="flex items-center gap-2 text-sm">
-            <Link href="/" className="text-slate-500 hover:text-slate-900 transition-colors">{t('breadcrumb.home')}</Link>
+            <Link href={`/${locale}`} className="text-slate-500 hover:text-slate-900 transition-colors">{t('breadcrumb.home')}</Link>
             <span className="text-slate-300">/</span>
             <span className="text-slate-900 font-medium">{t('title')}</span>
             {params.category && (

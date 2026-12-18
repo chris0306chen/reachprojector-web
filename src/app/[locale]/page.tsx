@@ -13,7 +13,7 @@ import {
 import { getLocale, getTranslations } from 'next-intl/server';
 import { ProductCard } from '@/components/product-card';
 import ShippingDelivery from '@/components/shipping-delivery';
-import { getProducts } from '@/lib/data-service';
+import { getProducts, getStorefrontCategories } from '@/lib/data-service';
 import { generateWebSiteSchema } from '@/lib/seo';
 import { buyingGuides } from '@/lib/guides';
 
@@ -22,38 +22,41 @@ export const dynamic = 'force-dynamic';
 export default async function HomePage() {
   const t = await getTranslations('home');
   const locale = await getLocale();
-  const selection = await getProducts({ sortBy: 'featured', pageSize: 4 });
+  const [selection, available] = await Promise.all([
+    getProducts({ sortBy: 'featured', pageSize: 4 }),
+    getStorefrontCategories(),
+  ]);
 
   const categories = [
     {
       icon: Monitor,
       titleKey: 'categories.projectors',
       descKey: 'categories.projectorsDesc',
-      href: '/products?category=4k-laser-projectors',
+      slug: 'projectors',
       image: '/images/categories/4k-laser-projector.jpg',
     },
     {
       icon: Tv,
       titleKey: 'categories.ustLaser',
       descKey: 'categories.ustLaserDesc',
-      href: '/products?category=ust-laser-tv',
+      slug: 'ust-laser-tv',
       image: '/images/categories/ust-laser-tv.jpg',
     },
     {
       icon: Wrench,
       titleKey: 'categories.mounts',
       descKey: 'categories.mountsDesc',
-      href: '/products?category=projector-mounts',
+      slug: 'projector-mounts-stands',
       image: '/images/categories/projector-mount.jpg',
     },
     {
       icon: RectangleVertical,
       titleKey: 'categories.screens',
       descKey: 'categories.screensDesc',
-      href: '/products?category=projection-screens',
+      slug: 'projection-screens',
       image: '/images/categories/projection-screen.jpg',
     },
-  ];
+  ].filter((card) => available.some((category) => category.slug === card.slug));
 
   const partnerReasons = [
     { icon: Settings, titleKey: 'whyPartner.cards.0.title', descKey: 'whyPartner.cards.0.desc' },
@@ -141,7 +144,7 @@ export default async function HomePage() {
           </div>
         </section>
 
-        <section className="border-b border-slate-200 bg-slate-50 py-20 lg:py-28">
+        {categories.length > 0 && <section className="border-b border-slate-200 bg-slate-50 py-20 lg:py-28">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="max-w-3xl">
               <h2 className="text-balance text-3xl font-bold tracking-[-0.025em] text-slate-950 sm:text-4xl">
@@ -156,7 +159,7 @@ export default async function HomePage() {
               {categories.map((category, index) => (
                 <Link
                   key={category.titleKey}
-                  href={`/${locale}${category.href}`}
+                  href={`/${locale}/products?category=${category.slug}`}
                   className={`group relative isolate min-h-[22rem] overflow-hidden rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-500 ${
                     index === 0 || index === 3 ? 'lg:col-span-7' : 'lg:col-span-5'
                   }`}
@@ -182,7 +185,7 @@ export default async function HomePage() {
               ))}
             </div>
           </div>
-        </section>
+        </section>}
 
         <section className="py-20 lg:py-28">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">

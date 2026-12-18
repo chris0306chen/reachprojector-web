@@ -7,7 +7,7 @@ import { usePathname } from 'next/navigation';
 
 const brands = ['XGIMI', 'Hisense', 'JMGO', 'Formovie', 'AWOL Vision', 'Elite Screens', 'Screen Innovations'];
 
-export function Footer() {
+export function Footer({ categorySlugs = [] }: { categorySlugs?: string[] }) {
   const t = useTranslations('Footer');
   const tNav = useTranslations('nav');
   const locale = useLocale();
@@ -17,8 +17,8 @@ export function Footer() {
   const footerLinks = {
     products: [
       { href: `/${locale}/products`, label: t('allProducts') },
-      { href: `/${locale}/products?category=projection-screens`, label: t('projectionScreens') },
-      { href: `/${locale}/products?category=projector-mounts`, label: t('mountsAccessories') },
+      ...categorySlugs.filter((slug) => ['projection-screens', 'projector-mounts-stands'].includes(slug))
+        .map((slug) => ({ href: `/${locale}/products?category=${slug}`, label: t(slug === 'projection-screens' ? 'projectionScreens' : 'mountsAccessories') })),
     ],
     company: isOemPage ? [
       { href: `/${locale}/oem-modules`, label: 'OEM Modules' },

@@ -1,10 +1,15 @@
+import { buildLocalizedAlternates } from '@/lib/seo';
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { ArrowRight, Building2, CircleDot, Ruler, Wrench } from 'lucide-react'
 
-export const metadata: Metadata = {
-  title: 'Professional AV & 3D Projection Mapping Supply | REACH PROJECTOR',
-  description: 'Equipment sourcing and project coordination for projection mapping, rental, staging, immersive spaces and professional AV projects.',
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params
+  return {
+    alternates: buildLocalizedAlternates(locale, '/professional-projection-mapping'),
+    title: 'Professional AV & 3D Projection Mapping Supply | REACH PROJECTOR',
+    description: 'Equipment sourcing and project coordination for projection mapping, rental, staging, immersive spaces and professional AV projects.',
+  }
 }
 
 const useCases = [
