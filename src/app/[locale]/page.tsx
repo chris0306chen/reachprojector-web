@@ -22,7 +22,8 @@ export const dynamic = 'force-dynamic';
 export default async function HomePage() {
   const t = await getTranslations('home');
   const locale = await getLocale();
-  const bestsellers = await getProducts({ isBestseller: true, pageSize: 8 });
+  const featured = await getProducts({ isFeatured: true, pageSize: 8 });
+  const selection = featured.products.length ? featured : await getProducts({ pageSize: 8 });
 
   const categories = [
     {
@@ -194,7 +195,7 @@ export default async function HomePage() {
                 <p className="mt-4 text-base leading-7 text-slate-600">{t('bestsellers.description')}</p>
               </div>
               <Link
-                href="/products"
+                href={`/${locale}/products`}
                 className="inline-flex items-center gap-2 text-sm font-semibold text-orange-600 underline decoration-orange-200 underline-offset-8 transition hover:decoration-orange-600 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-500"
               >
                 {t('viewAll')}
@@ -202,9 +203,9 @@ export default async function HomePage() {
               </Link>
             </div>
 
-            {bestsellers.products.length > 0 ? (
+            {selection.products.length > 0 ? (
               <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-                {bestsellers.products.slice(0, 8).map((product) => (
+                {selection.products.map((product) => (
                   <ProductCard key={product.id} product={product} showDescription={false} />
                 ))}
               </div>

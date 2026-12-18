@@ -87,11 +87,17 @@ export interface ProductListResult {
 }
 
 function normalizePublicProduct(product: Product): Product {
-  const source = `${product.slug} ${product.name}`.toLowerCase();
-  if (source.includes('streammaster-plus-2') || source.includes('visionmaster-plus-2') || source.includes('streammaster plus 2')) {
-    return { ...product, name: 'AWOL VisionMaster Plus2', brand: 'AWOL' };
-  }
-  return product;
+  if (product.slug !== 'awol-valerion-streammaster-plus-2-4k-rgb-triple-laser-projector') return product;
+  const name = 'AWOL VisionMaster Plus2';
+  const rename = (value: string | null) =>
+    value?.replace(/(?:AWOL\s+)?Valerion StreamMaster Plus\s*2\b/gi, name) ?? null;
+  return {
+    ...product, name, brand: 'AWOL',
+    seo_title: name,
+    meta_description: rename(product.meta_description),
+    short_description: rename(product.short_description),
+    description: rename(product.description),
+  };
 }
 
 export async function getProducts(filters: ProductFilters = {}): Promise<ProductListResult> {
