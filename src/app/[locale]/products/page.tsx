@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import { buildLocalizedAlternates, generateItemListSchema } from '@/lib/seo';
 import Link from 'next/link';
-import { getProducts, getCategories, getBrands } from '@/lib/data-service';
+import { getProducts, getStorefrontCategories, getBrands } from '@/lib/data-service';
+import { redirect } from 'next/navigation';
 import { ProductsClient } from './products-client';
 import { getTranslations } from 'next-intl/server';
 import { SlidersHorizontal } from 'lucide-react';
@@ -9,8 +10,8 @@ import { SlidersHorizontal } from 'lucide-react';
 export const dynamic = 'force-dynamic';
 
 const CATEGORY_META: Record<string, { title: string; description: string; keywords: string[] }> = {
-  '4k-laser-projectors': {
-    title: '4K Laser Projectors | Compare XGIMI, Hisense & JMGO',
+  'projectors': {
+    title: 'Projectors | REACH PROJECTOR',
     description: 'Compare 4K laser projectors by brightness, throw type, room fit and regional configuration. Retail purchasing and business quotations are available.',
     keywords: ['4k laser projector', 'compare 4k projectors', 'xgimi 4k projector', 'hisense 4k laser'],
   },
@@ -19,7 +20,7 @@ const CATEGORY_META: Record<string, { title: string; description: string; keywor
     description: 'Compare ultra-short-throw projectors and laser TVs by screen compatibility, room light, image size and installation requirements.',
     keywords: ['ust laser tv', 'ultra short throw projector', 'hisense laser tv', 'formovie theater'],
   },
-  'projector-mounts': {
+  'projector-mounts-stands': {
     title: 'Projector Mounts | Ceiling, Wall & Floor Stands',
     description: 'Choose projector mounts and stands by projector type, placement, adjustment range and installation requirements.',
     keywords: ['projector mount', 'projector bracket', 'ceiling projector mount', 'UST projector stand'],
@@ -32,9 +33,8 @@ const CATEGORY_META: Record<string, { title: string; description: string; keywor
 }
 
 const PRIMARY_CATEGORY_SLUGS = [
-  '4k-laser-projectors',
-  'ust-laser-tv',
-  'projector-mounts',
+  'projectors',
+  'projector-mounts-stands',
   'projection-screens',
 ] as const;
 
@@ -61,9 +61,14 @@ interface ProductsPageProps {
   }>;
 }
 
-export default async function ProductsPage({ searchParams }: ProductsPageProps) {
+export default async function ProductsPage({ params: routeParams, searchParams }: ProductsPageProps) {
+  const { locale } = await routeParams;
   const t = await getTranslations('products');
   const params = await searchParams;
+  if (params.category === '4k-laser-projectors' || params.category === 'projector-mounts') {
+    const category = params.category === 'projector-mounts' ? 'projector-mounts-stands' : 'projectors';
+    redirect(`/${locale}/products?${new URLSearchParams({ ...params, category })}`);
+  }
   const page = parseInt(params.page || '1');
   const sortBy = (params.sort as 'newest' | 'price_asc' | 'price_desc' | 'name') || 'newest';
 
@@ -78,7 +83,7 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
       page,
       pageSize: 12,
     }),
-    getCategories(),
+    getStorefrontCategories(),
     getBrands(),
   ]);
 

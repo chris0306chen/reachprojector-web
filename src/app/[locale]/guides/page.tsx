@@ -7,8 +7,8 @@ import { buildLocalizedAlternates } from '@/lib/seo'
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params
   return {
-    title: 'Projector Buying Guides | REACH PROJECTOR',
-    description: 'Practical projector selection, room planning, international shipping and RFQ guides for home and business buyers.',
+    title: locale === 'ru' ? 'Как выбрать проектор: руководства для покупателей | REACH PROJECTOR' : 'Projector Buying Guides | REACH PROJECTOR',
+    description: locale === 'ru' ? 'Выбор проектора и экрана, планирование установки, международная доставка и запрос коммерческого предложения.' : 'Practical projector selection, room planning, international shipping and RFQ guides for home and business buyers.',
     alternates: buildLocalizedAlternates(locale, '/guides'),
   }
 }
@@ -16,14 +16,15 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function GuidesPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params
 
+  const ru = locale === 'ru'
   return (
     <>
       <section className="bg-slate-950 pb-20 pt-28 lg:pb-24 lg:pt-36">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl">
-            <p className="mb-5 text-xs font-bold uppercase tracking-[0.2em] text-orange-400">Buying Guides</p>
-            <h1 className="text-4xl font-semibold tracking-[-0.04em] text-white sm:text-5xl lg:text-6xl">Choose with evidence, not guesswork.</h1>
-            <p className="mt-6 max-w-2xl text-lg leading-8 text-slate-300">Room-first advice for home buyers and procurement-ready checklists for business customers. Each guide shows its sources and review date.</p>
+            <p className="mb-5 text-xs font-bold uppercase tracking-[0.2em] text-orange-400">{ru ? 'Руководства для покупателей' : 'Buying Guides'}</p>
+            <h1 className="text-4xl font-semibold tracking-[-0.04em] text-white sm:text-5xl lg:text-6xl">{ru ? 'Как выбрать проектор' : 'Choose with evidence, not guesswork.'}</h1>
+            <p className="mt-6 max-w-2xl text-lg leading-8 text-slate-300">{ru ? 'Рекомендации для домашнего кинотеатра и памятки для закупщиков. В статьях указаны источники и дата проверки.' : 'Room-first advice for home buyers and procurement-ready checklists for business customers. Each guide shows its sources and review date.'}</p>
           </div>
         </div>
       </section>
@@ -31,8 +32,8 @@ export default async function GuidesPage({ params }: { params: Promise<{ locale:
       <section className="bg-[#f7f7f5] py-16 lg:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mb-10 grid gap-4 border-b border-slate-300 pb-8 md:grid-cols-2">
-            <div className="flex gap-4"><Home className="mt-1 h-5 w-5 shrink-0 text-orange-600" /><div><h2 className="font-semibold text-slate-950">For home buyers</h2><p className="mt-1 text-sm leading-6 text-slate-600">Room fit, screen choices and trade-offs explained in plain language.</p></div></div>
-            <div className="flex gap-4"><Building2 className="mt-1 h-5 w-5 shrink-0 text-orange-600" /><div><h2 className="font-semibold text-slate-950">For business buyers</h2><p className="mt-1 text-sm leading-6 text-slate-600">RFQ, logistics and purchasing checks for projects and resale.</p></div></div>
+            <div className="flex gap-4"><Home className="mt-1 h-5 w-5 shrink-0 text-orange-600" /><div><h2 className="font-semibold text-slate-950">{ru ? 'Для дома' : 'For home buyers'}</h2><p className="mt-1 text-sm leading-6 text-slate-600">{ru ? 'Размер комнаты, выбор экрана и размещение проектора.' : 'Room fit, screen choices and trade-offs explained in plain language.'}</p></div></div>
+            <div className="flex gap-4"><Building2 className="mt-1 h-5 w-5 shrink-0 text-orange-600" /><div><h2 className="font-semibold text-slate-950">{ru ? 'Для бизнеса' : 'For business buyers'}</h2><p className="mt-1 text-sm leading-6 text-slate-600">{ru ? 'Запрос цен, логистика и проверка оборудования перед закупкой.' : 'RFQ, logistics and purchasing checks for projects and resale.'}</p></div></div>
           </div>
 
           <div className="grid gap-6 md:grid-cols-2">
@@ -42,7 +43,7 @@ export default async function GuidesPage({ params }: { params: Promise<{ locale:
                 <BookOpen className="mt-8 h-8 w-8 text-slate-300" />
                 <h2 className="mt-5 text-2xl font-semibold tracking-tight text-slate-950">{guide.title}</h2>
                 <p className="mt-3 flex-1 text-sm leading-7 text-slate-600">{guide.description}</p>
-                <Link href={`/${locale}/guides/${guide.slug}`} className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-slate-950 transition group-hover:text-orange-600">Read guide <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" /></Link>
+                <Link href={`/${locale}/guides/${guide.slug}`} className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-slate-950 transition group-hover:text-orange-600">{ru ? 'Читать на английском' : 'Read guide'} <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" /></Link>
               </article>
             ))}
           </div>

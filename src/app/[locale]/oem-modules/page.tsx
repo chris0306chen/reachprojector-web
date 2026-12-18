@@ -8,8 +8,8 @@ import { buildLocalizedAlternates } from '@/lib/seo'
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params
   return {
-    title: 'OEM Projection Modules for Equipment Manufacturers | REACH PROJECTOR',
-    description: 'Optical engines, embedded projection modules and driver boards for equipment manufacturers. Samples available.',
+    title: locale === 'ru' ? 'Проекционные модули OEM для производителей оборудования | REACH PROJECTOR' : 'OEM Projection Modules for Equipment Manufacturers | REACH PROJECTOR',
+    description: locale === 'ru' ? 'Подбор оптических модулей, объективов и плат управления для интеграции в оборудование. Образцы по запросу.' : 'Optical engines, embedded projection modules and driver boards for equipment manufacturers. Samples available.',
     alternates: buildLocalizedAlternates(locale, '/oem-modules'),
   }
 }
@@ -26,31 +26,32 @@ export default async function OemModulesPage({
   const { locale } = await params
   const { model = '', application = '' } = await searchParams
 
+  const ru = locale === 'ru'
   return (
     <main className="bg-slate-50 text-slate-900">
       <section className="bg-slate-950 text-white">
         <div className="mx-auto grid max-w-7xl gap-12 px-4 py-20 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:px-8 lg:py-28">
           <div>
-            <h1 className="max-w-4xl text-4xl font-semibold tracking-tight sm:text-5xl lg:text-6xl">Build projection into your product.</h1>
-            <p className="mt-6 max-w-2xl text-lg leading-8 text-slate-300">Optical engines, embedded projection modules and driver boards for equipment manufacturers. Samples available.</p>
+            <h1 className="max-w-4xl text-4xl font-semibold tracking-tight sm:text-5xl lg:text-6xl">{ru ? 'Встройте проектор в своё устройство.' : 'Build projection into your product.'}</h1>
+            <p className="mt-6 max-w-2xl text-lg leading-8 text-slate-300">{ru ? 'Оптические блоки, встраиваемые проекционные модули и платы управления для производителей оборудования. Доступны образцы.' : 'Optical engines, embedded projection modules and driver boards for equipment manufacturers. Samples available.'}</p>
             <div className="mt-9 flex flex-wrap gap-3">
-              <a href="#application-areas" className="inline-flex items-center gap-2 rounded-lg bg-orange-500 px-5 py-3 text-sm font-semibold text-white transition hover:bg-orange-600">View application areas <ArrowRight className="h-4 w-4" /></a>
-              <a href="#technical-rfq" className="inline-flex items-center rounded-lg border border-slate-700 px-5 py-3 text-sm font-semibold text-slate-200 transition hover:border-slate-500">Request technical matching</a>
+              <a href="#application-areas" className="inline-flex items-center gap-2 rounded-lg bg-orange-500 px-5 py-3 text-sm font-semibold text-white transition hover:bg-orange-600">{ru ? 'Области применения' : 'View application areas'} <ArrowRight className="h-4 w-4" /></a>
+              <a href="#technical-rfq" className="inline-flex items-center rounded-lg border border-slate-700 px-5 py-3 text-sm font-semibold text-slate-200 transition hover:border-slate-500">{ru ? 'Запросить подбор модуля' : 'Request technical matching'}</a>
             </div>
           </div>
           <div className="self-end border-l border-orange-500/60 pl-6 text-sm leading-7 text-slate-300 lg:pl-8">
-            <p className="font-semibold text-white">For teams that need a confirmed fit for their product.</p>
-            <p className="mt-3">We start with the application, mechanical envelope, optical target, interface and sample plan. Engineering support and samples available for qualified projects. Final specifications, availability and pricing are confirmed case by case.</p>
+            <p className="font-semibold text-white">{ru ? 'Как выбрать модуль для вашего устройства' : 'For teams that need a confirmed fit for their product.'}</p>
+            <p className="mt-3">{ru ? 'Укажите размер изображения, расстояние до экрана, доступное пространство в корпусе и интерфейс. Для подходящих проектов доступны инженерная поддержка и образцы. Характеристики, наличие и цену уточняем для каждого проекта.' : 'We start with the application, mechanical envelope, optical target, interface and sample plan. Engineering support and samples available for qualified projects. Final specifications, availability and pricing are confirmed case by case.'}</p>
           </div>
         </div>
       </section>
 
       <section id="application-areas" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
-        <div className="max-w-3xl"><h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">Choose the application first.</h2><p className="mt-4 text-base leading-7 text-slate-600">Each page explains the engineering questions, integration constraints and information needed for a useful sample or quotation.</p></div>
+        <div className="max-w-3xl"><h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">{ru ? 'Выберите область применения' : 'Choose the application first.'}</h2><p className="mt-4 text-base leading-7 text-slate-600">{ru ? 'В каждом разделе указаны ограничения по интеграции и данные для расчёта цены или подбора образца.' : 'Each page explains the engineering questions, integration constraints and information needed for a useful sample or quotation.'}</p></div>
         <div className="mt-10 grid grid-cols-1 items-stretch gap-5 md:grid-cols-2 lg:grid-cols-3">
           {oemApplications.map((application, index) => {
             const Icon = icons[index]
-            return <Link key={application.slug} href={`/${locale}/oem-modules/${application.slug}`} className="group flex h-full min-h-64 flex-col rounded-xl border border-slate-200 bg-white p-6 transition hover:-translate-y-0.5 hover:border-orange-300 hover:shadow-lg hover:shadow-slate-900/5"><div className="flex h-10 w-10 items-center justify-center rounded-lg bg-orange-50 text-orange-600"><Icon className="h-5 w-5" /></div><h3 className="mt-6 text-xl font-semibold tracking-tight group-hover:text-orange-700">{application.title}</h3><p className="mt-3 text-sm leading-6 text-slate-600">{application.summary}</p>{application.typicalSpecs && <p className="mt-4 text-xs font-medium uppercase tracking-wide text-slate-500">Typical specs: {application.typicalSpecs}</p>}<span className="mt-auto inline-flex items-center gap-2 pt-6 text-sm font-semibold text-orange-700">View engineering path <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" /></span></Link>
+            return <Link key={application.slug} href={`/${locale}/oem-modules/${application.slug}`} className="group flex h-full min-h-64 flex-col rounded-xl border border-slate-200 bg-white p-6 transition hover:-translate-y-0.5 hover:border-orange-300 hover:shadow-lg hover:shadow-slate-900/5"><div className="flex h-10 w-10 items-center justify-center rounded-lg bg-orange-50 text-orange-600"><Icon className="h-5 w-5" /></div><h3 className="mt-6 text-xl font-semibold tracking-tight group-hover:text-orange-700">{application.title}</h3><p className="mt-3 text-sm leading-6 text-slate-600">{application.summary}</p>{application.typicalSpecs && <p className="mt-4 text-xs font-medium uppercase tracking-wide text-slate-500">Typical specs: {application.typicalSpecs}</p>}<span className="mt-auto inline-flex items-center gap-2 pt-6 text-sm font-semibold text-orange-700">{ru ? 'Технические требования' : 'View engineering path'} <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" /></span></Link>
           })}
         </div>
       </section>

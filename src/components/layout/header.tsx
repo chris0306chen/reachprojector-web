@@ -6,7 +6,6 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { Menu, X, Search, ChevronDown, Store, Building2 } from 'lucide-react';
 import { LanguageSwitcher } from './language-switcher';
-import { productNavigation } from '@/lib/catalog-navigation';
 
 type BusinessMode = 'retail' | 'b2b';
 
@@ -96,19 +95,9 @@ export function Header({ categories = [] }: { categories?: HeaderCategory[] }) {
         group: 'Other Categories',
       })),
   ] : [];
-  const fallbackProductChildren: NavChild[] = [
-    ...productNavigation[0].children.map(([label, slug]) => ({
-      href: `/${locale}/products?category=${slug}`,
-      label,
-      group: 'Projectors',
-    })),
-    ...productNavigation.slice(1).map((category) => ({
-      href: `/${locale}/products?category=${category.slug}`,
-      label: category.label,
-      group: 'Other Categories',
-    })),
+  const productChildren: NavChild[] = databaseProductChildren.length ? databaseProductChildren : [
+    { href: `/${locale}/products`, label: t('products'), group: 'Projectors' },
   ];
-  const productChildren = databaseProductChildren.length ? databaseProductChildren : fallbackProductChildren;
 
   const navLinks: NavLink[] = [
     {

@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import { getSupabaseClient } from '@/storage/database/supabase-client';
 import type { Product, Category, Scene, Inquiry, InsertInquiry, Order } from '@/storage/database/shared/schema';
 
@@ -22,6 +23,20 @@ export async function getCategories(): Promise<Category[]> {
     return [];
   }
 }
+
+export const getStorefrontCategories = cache(async () => {
+  const [categories, { data, error }] = await Promise.all([
+    getCategories(),
+    client.from('products').select('category_id').eq('is_active', true),
+  ]);
+  if (error) {
+    console.warn('[DataService] Failed to load active categories:', error.message);
+    return [];
+  }
+  const active = new Set(data.map((item) => item.category_id));
+  const parents = new Set(categories.filter((c) => active.has(c.id)).map((c) => c.parent_id));
+  return categories.filter((c) => active.has(c.id) || parents.has(c.id));
+});
 
 export async function getScenes(): Promise<Scene[]> {
   try {
