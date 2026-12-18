@@ -1,8 +1,8 @@
 {
   "metadata": {
-    "title": "Reach Projector | Expert Projector Advice & Global Retail",
-    "description": "Choose a projector for your room, screen size, ambient light and budget. Compare verified specifications, regional versions, shipping terms and buying options.",
-    "keywords": "projector buying guide, compare projectors, home theater projector, laser projector, ultra short throw projector, projector shipping, wholesale projectors, REACH PROJECTOR"
+    "title": "Projectors, accessories and OEM modules | REACH PROJECTOR",
+    "description": "Compare projectors, screens and mounts, or request an optical engine and driver board for your device.",
+    "keywords": "Projectors, accessories and OEM modules"
   },
   "common": {
     "loading": "Loading...",
@@ -50,10 +50,10 @@
   "home": {
     "hero": {
       "subtitle": "Expert guidance for home and business buyers",
-      "title1": "Choose the Right",
-      "title2": "Projector. Buy with",
-      "title3": "Confidence.",
-      "description": "Compare projectors by room, ambient light, screen size, throw distance and budget—with clear guidance on regional versions, shipping, duties and support.",
+      "title1": "Projectors,",
+      "title2": "accessories and",
+      "title3": "OEM modules",
+      "description": "Compare projectors, screens and mounts, or request an optical engine and driver board for your device.",
       "getOemQuote": "Find My Projector",
       "browseProducts": "Shop Projectors",
       "exploreKits": "Shop by Use Case",
@@ -163,8 +163,8 @@
       }
     },
     "b2b": {
-      "title": "Projector Sourcing for Business & AV Projects",
-      "description": "For dealers, installers, hotels, schools, offices and event teams: request product selection, volume pricing, regional configuration and international delivery support.",
+      "title": "Wholesale and OEM inquiries",
+      "description": "Tell us the model, quantity and destination for a wholesale quote. For an embedded module, share your image size, throw distance and input requirements.",
       "cta": "Request a Business Quote",
       "features": {
         "bulkPricing": "Bulk Pricing",
@@ -420,7 +420,7 @@
     }
   },
   "Footer": {
-    "description": "Projector advice and global retail for home buyers, with wholesale sourcing and AV project support for business customers.",
+    "description": "Compare projectors, screens and mounts, or request an optical engine and driver board for your device.",
     "addressFujian": "No. 1108 Quan'an North Road, Jinjiang City, Quanzhou City, Fujian Province, China",
     "addressHongKong": "No. 1108 Quan'an North Road, Jinjiang City, Quanzhou City, Fujian Province, China",
     "products": "Products",

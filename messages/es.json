@@ -1,8 +1,8 @@
 {
   "metadata": {
-    "title": "REACH PROJECTOR - Electrónica Premium",
-    "description": "Su socio de confianza para proyectores premium, impresoras y componentes de computadora. Distribuidor autorizado con precios competitivos al por mayor.",
-    "keywords": "proyector, impresora, componentes de computadora, electrónica, mayorista, B2B, REACH"
+    "title": "Proyectores, accesorios y módulos OEM | REACH PROJECTOR",
+    "description": "Compare proyectores, pantallas y soportes o solicite un motor óptico y una placa de control para su equipo.",
+    "keywords": "Proyectores, accesorios y módulos OEM"
   },
   "common": {
     "loading": "Cargando...",
@@ -37,10 +37,10 @@
   "home": {
     "hero": {
       "subtitle": "Distribuidor autorizado de electrónica premium",
-      "title1": "Proyectores premium y",
-      "title2": "Electrónica",
-      "title3": "en todo el mundo",
-      "description": "Su fuente confiable de proyectores láser 4K, impresoras profesionales y componentes de computadora de alto rendimiento. Precios competitivos, envío global y soporte experto.",
+      "title1": "Proyectores,",
+      "title2": "accesorios y",
+      "title3": "módulos OEM",
+      "description": "Compare proyectores, pantallas y soportes o solicite un motor óptico y una placa de control para su equipo.",
       "browseProducts": "Explorar productos",
       "wholesaleInquiry": "Consulta mayorista",
       "exploreKits": "Explorar soluciones por escena",
@@ -51,6 +51,10 @@
       }
     },
     "categories": {
+      "mounts": "Soportes para proyectores",
+      "mountsDesc": "Opciones de techo, pared y suelo",
+      "screens": "Pantallas de proyección",
+      "screensDesc": "Elija el tamaño y tipo de pantalla",
       "title": "Comprar por categoría",
       "description": "Explore nuestra amplia gama de electrónica premium de marcas líderes mundiales",
       "projectors": "Proyectores láser 4K",
@@ -138,8 +142,9 @@
       }
     },
     "b2b": {
-      "title": "Programa mayorista B2B",
-      "description": "Obtenga precios mayoristas exclusivos, envío prioritario y gestión de cuenta dedicada para pedidos a granel. Atendemos empresas en más de 50 países.",
+      "cta": "Solicitar precio mayorista",
+      "title": "Pedidos al por mayor y OEM",
+      "description": "Indique el modelo, la cantidad y el destino. Para un módulo integrado, incluya el tamaño de imagen, la distancia de proyección y la interfaz de entrada.",
       "contactUs": "Contáctenos",
       "features": {
         "bulkPricing": "Precios por volumen",
@@ -510,7 +515,7 @@
     }
   },
   "Footer": {
-    "description": "Su socio de confianza para proyectores premium, impresoras y componentes de computadora. Distribuidor autorizado de las mejores marcas globales con precios competitivos al por mayor.",
+    "description": "Compare proyectores, pantallas y soportes o solicite un motor óptico y una placa de control para su equipo.",
     "addressFujian": "No. 1108 Quan'an North Road, Jinjiang City, Quanzhou City, Fujian Province, China",
     "addressHongKong": "No. 1108 Quan'an North Road, Jinjiang City, Quanzhou City, Fujian Province, China",
     "products": "Productos",

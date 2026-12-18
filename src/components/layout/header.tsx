@@ -145,10 +145,6 @@ export function Header({ categories = [] }: { categories?: HeaderCategory[] }) {
         { href: `/${locale}/oem-modules/logo-projection`, label: 'Logo Projection' },
       ],
     },
-    ...(!isOemRoute ? [{
-      href: `/${locale}/professional-projection-mapping`,
-      label: 'Professional AV & Mapping',
-    }] : []),
     {
       href: `/${locale}/contact`,
       label: t('partnerWithUs'),

@@ -102,7 +102,7 @@ export default async function HomePage() {
               </p>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                 <Link
-                  href="/products"
+                  href={`/${locale}/products`}
                   className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-orange-500 px-6 py-3 font-semibold text-white shadow-[0_16px_36px_rgba(249,115,22,0.24)] transition hover:bg-orange-600 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-400 active:translate-y-px"
                 >
                   {t('hero.browseProducts')}
@@ -119,7 +119,7 @@ export default async function HomePage() {
 
             <div className="grid gap-px overflow-hidden rounded-xl border border-white/15 bg-white/15 shadow-[0_24px_64px_rgba(0,0,0,0.28)] lg:self-end">
               <Link
-                href="/products"
+                href={`/${locale}/products`}
                 className="group flex items-center justify-between bg-slate-950/85 px-5 py-4 transition hover:bg-slate-900 focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-orange-400"
               >
                 <span>
@@ -157,7 +157,7 @@ export default async function HomePage() {
               {categories.map((category, index) => (
                 <Link
                   key={category.titleKey}
-                  href={category.href}
+                  href={`/${locale}${category.href}`}
                   className={`group relative isolate min-h-[22rem] overflow-hidden rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-500 ${
                     index === 0 || index === 3 ? 'lg:col-span-7' : 'lg:col-span-5'
                   }`}
@@ -279,7 +279,7 @@ export default async function HomePage() {
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
               <Link
-                href="/wholesale"
+                href={`/${locale}/wholesale`}
                 className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-orange-950/30 px-6 py-3 font-semibold text-orange-950 transition hover:bg-orange-400 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-950 active:translate-y-px"
               >
                 {t('b2b.cta')}

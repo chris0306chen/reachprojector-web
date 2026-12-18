@@ -23,6 +23,11 @@ const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
   {
+    // These scripts run directly under Node's CommonJS loader.
+    files: ['scripts/**/*.cjs', 'tests/**/*.cjs'],
+    rules: { '@typescript-eslint/no-require-imports': 'off' },
+  },
+  {
     files: ['**/*.{js,jsx,mjs,ts,tsx,mts,cts}'],
     rules: {
       'import/no-cycle': ['error', { ignoreExternal: true }],

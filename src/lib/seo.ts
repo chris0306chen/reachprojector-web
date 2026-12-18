@@ -42,6 +42,7 @@ export interface ProductSEOData {
   originalPrice?: number
   currency: string
   sku: string
+  slug?: string
   category: string
   availability: 'in_stock' | 'out_of_stock' | 'preorder'
   rating?: number
@@ -150,7 +151,7 @@ export function generateProductSchema(product: ProductSEOData) {
             price: product.price,
             priceCurrency: product.currency,
             availability: availabilityMap[product.availability],
-            url: `${SITE_URL}/${product.locale || 'en'}/products/${product.sku}`,
+            url: `${SITE_URL}/${product.locale || 'en'}/products/${product.slug || product.sku}`,
             seller: {
               '@type': 'Organization',
               name: SITE_NAME,
@@ -265,7 +266,7 @@ export function generateOrganizationSchema() {
     url: SITE_URL,
     logo: `${SITE_URL}/images/logo.png`,
     description:
-      'Projector advice and global retail for home buyers, with wholesale sourcing and AV project support for business customers.',
+      'Projectors, accessories and OEM projection modules for equipment manufacturers.',
     contactPoint: {
       '@type': 'ContactPoint',
       telephone: '+86-13655920080',
@@ -288,7 +289,7 @@ export function generateWebSiteSchema() {
     name: SITE_NAME,
     url: SITE_URL,
     description:
-      'Expert projector selection guidance and global retail for home buyers, with wholesale sourcing and AV project support for business customers.',
+      'Browse projectors and accessories or request optical engines and driver boards for OEM integration.',
     publisher: {
       '@type': 'Organization',
       name: SITE_NAME,

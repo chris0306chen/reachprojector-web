@@ -15,9 +15,23 @@ interface ProductDetailPageProps {
   params: Promise<{ locale: string; slug: string }>;
 }
 
+async function localizedProduct(locale: string, slug: string) {
+  const product = await getProductBySlug(slug);
+  if (!product || locale !== 'ru') return product;
+  const t = await getTranslations({ locale, namespace: 'products.items' });
+  if (!t.has(`${slug}.name`) || !t.has(`${slug}.shortDescription`)) return product;
+  const name = t(`${slug}.name`);
+  const summary = t(`${slug}.shortDescription`);
+  return {
+    ...product, name, seo_title: `${name} | REACH PROJECTOR`,
+    meta_description: summary, short_description: summary,
+    description: t.has(`${slug}.description`) ? t(`${slug}.description`) : product.description,
+  };
+}
+
 export async function generateMetadata({ params }: ProductDetailPageProps): Promise<Metadata> {
   const { locale, slug } = await params;
-  const product = await getProductBySlug(slug);
+  const product = await localizedProduct(locale, slug);
   if (!product) return { title: 'Product Not Found' };
 
   return {
@@ -35,7 +49,7 @@ export async function generateMetadata({ params }: ProductDetailPageProps): Prom
 export default async function ProductDetailPage({ params }: ProductDetailPageProps) {
   const { locale, slug } = await params;
   const nav = await getTranslations({ locale, namespace: 'nav' });
-  const product = await getProductBySlug(slug);
+  const product = await localizedProduct(locale, slug);
   if (!product) notFound();
 
   const relatedProducts = await getRelatedProducts(product.id, product.category_id);
@@ -94,6 +108,7 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
             price: Number(product.price),
             currency: product.currency || 'USD',
             sku: product.sku || product.slug,
+            slug: product.slug,
             category: category?.name || 'Electronics',
             availability: product.stock_status === 'in_stock' && product.inventory_quantity > 0
               ? 'in_stock'
