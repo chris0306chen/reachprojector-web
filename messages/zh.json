@@ -1,8 +1,8 @@
 {
   "metadata": {
-    "title": "REACH PROJECTOR - 为不同空间搭配完整投影场景",
-    "description": "为家庭影院、卧室、客厅、户外、教育、酒店和活动空间规划完整投影方案，匹配投影仪、幕布、支架、家具与配件。",
-    "keywords": "投影场景方案, 家庭影院套装, 投影仪幕布搭配, 客厅激光电视, 卧室投影, 户外影院, 会议室投影, REACH PROJECTOR"
+    "title": "投影仪、 配件与 OEM 光机 | REACH PROJECTOR",
+    "description": "选购投影仪、幕布和支架，或为您的设备匹配投影光机和驱动板。",
+    "keywords": "投影仪、 配件与 OEM 光机"
   },
   "common": {
     "loading": "加载中...",
@@ -50,10 +50,10 @@
   "home": {
     "hero": {
       "subtitle": "为真实空间搭配完整投影系统",
-      "title1": "为您的空间",
-      "title2": "搭建合适的",
-      "title3": "观影场景",
-      "description": "先选择使用场景，再根据空间、光线和观看需求，搭配投影仪、幕布、支架或落地架、家具与必要配件。",
+      "title1": "投影仪、",
+      "title2": "配件与",
+      "title3": "OEM 光机",
+      "description": "选购投影仪、幕布和支架，或为您的设备匹配投影光机和驱动板。",
       "getOemQuote": "规划我的方案",
       "browseProducts": "浏览产品",
       "exploreKits": "探索场景方案",
@@ -86,8 +86,8 @@
       "screensDesc": "电动幕、固定框幕、便携幕及抗光幕，适配各类环境"
     },
     "bestsellers": {
-      "title": "热销产品",
-      "description": "全球客户最受欢迎的投影设备"
+      "title": "精选产品",
+      "description": "浏览精选型号，或查看全部产品。"
     },
     "solutions": {
       "title": "先看空间，再搭建完整系统",
@@ -163,8 +163,8 @@
       }
     },
     "b2b": {
-      "title": "准备打造您的品牌？",
-      "description": "无论您需要10台还是10,000台，我们提供产品、品牌和内容，让您的投影业务取得成功。",
+      "title": "批量采购与 OEM 询价",
+      "description": "批量采购请提供型号、数量和收货地。光机选型请说明画面尺寸、投射距离和输入接口。",
       "cta": "开始合作",
       "features": {
         "bulkPricing": "批量定价",
@@ -420,7 +420,7 @@
     }
   },
   "Footer": {
-    "description": "为家庭、酒店、教育、会议、活动和户外观影搭配完整投影场景，组合投影仪、幕布、支架、家具与配件。",
+    "description": "选购投影仪、幕布和支架，或为您的设备匹配投影光机和驱动板。",
     "addressFujian": "中国福建省泉州市晋江市泉安北路1108号",
     "addressHongKong": "中国福建省泉州市晋江市泉安北路1108号",
     "products": "产品",

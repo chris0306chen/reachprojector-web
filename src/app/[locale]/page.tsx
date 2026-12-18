@@ -12,12 +12,9 @@ import {
 } from 'lucide-react';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { ProductCard } from '@/components/product-card';
-import RealWorldApplications from '@/components/real-world-applications';
 import ShippingDelivery from '@/components/shipping-delivery';
 import { getProducts } from '@/lib/data-service';
 import { generateWebSiteSchema } from '@/lib/seo';
-import { sceneFamilyDescriptions, sceneNavigation } from '@/lib/catalog-navigation';
-import { getLocalizedSceneFamilyTitle } from '@/lib/solutions-copy';
 import { buyingGuides } from '@/lib/guides';
 
 export const dynamic = 'force-dynamic';
@@ -25,7 +22,8 @@ export const dynamic = 'force-dynamic';
 export default async function HomePage() {
   const t = await getTranslations('home');
   const locale = await getLocale();
-  const bestsellers = await getProducts({ pageSize: 8 });
+  const featured = await getProducts({ isFeatured: true, pageSize: 8 });
+  const selection = featured.products.length ? featured : await getProducts({ pageSize: 8 });
 
   const categories = [
     {
@@ -57,20 +55,6 @@ export default async function HomePage() {
       image: '/images/categories/projection-screen.jpg',
     },
   ];
-
-  const sceneImages = [
-    '/images/scenarios/retail-oem.jpg',
-    '/images/scenarios/education.jpg',
-    '/images/scenarios/education.jpg',
-    '/images/scenarios/events.jpg',
-    '/images/scenarios/hospitality.jpg',
-  ];
-  const solutions = sceneNavigation.map((family, index) => ({
-    title: getLocalizedSceneFamilyTitle(locale, family.slug, family.group),
-    description: sceneFamilyDescriptions[family.slug],
-    href: `/solutions#${family.slug}`,
-    image: sceneImages[index],
-  }));
 
   const partnerReasons = [
     { icon: Settings, titleKey: 'whyPartner.cards.0.title', descKey: 'whyPartner.cards.0.desc' },
@@ -118,39 +102,29 @@ export default async function HomePage() {
               </p>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                 <Link
-                  href="/products"
+                  href={`/${locale}/products`}
                   className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-orange-500 px-6 py-3 font-semibold text-white shadow-[0_16px_36px_rgba(249,115,22,0.24)] transition hover:bg-orange-600 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-400 active:translate-y-px"
                 >
                   {t('hero.browseProducts')}
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
                 <Link
-                  href="/solutions"
+                  href={`/${locale}/oem-modules`}
                   className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-white/45 bg-slate-950/70 px-6 py-3 font-semibold text-white transition hover:border-white hover:bg-slate-900 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white active:translate-y-px"
                 >
-                  {t('hero.exploreKits')}
+                  OEM Modules
                 </Link>
               </div>
             </div>
 
             <div className="grid gap-px overflow-hidden rounded-xl border border-white/15 bg-white/15 shadow-[0_24px_64px_rgba(0,0,0,0.28)] lg:self-end">
               <Link
-                href="/products"
+                href={`/${locale}/products`}
                 className="group flex items-center justify-between bg-slate-950/85 px-5 py-4 transition hover:bg-slate-900 focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-orange-400"
               >
                 <span>
                   <span className="block text-sm font-semibold">{t('hero.browseProducts')}</span>
                   <span className="mt-1 block text-xs text-slate-300">{t('categories.description')}</span>
-                </span>
-                <ArrowRight className="h-5 w-5 text-orange-400 transition-transform group-hover:translate-x-1" aria-hidden="true" />
-              </Link>
-              <Link
-                href="/solutions"
-                className="group flex items-center justify-between bg-slate-950/85 px-5 py-4 transition hover:bg-slate-900 focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-orange-400"
-              >
-                <span>
-                  <span className="block text-sm font-semibold">{t('hero.exploreKits')}</span>
-                  <span className="mt-1 block text-xs text-slate-300">{t('solutions.description')}</span>
                 </span>
                 <ArrowRight className="h-5 w-5 text-orange-400 transition-transform group-hover:translate-x-1" aria-hidden="true" />
               </Link>
@@ -183,7 +157,7 @@ export default async function HomePage() {
               {categories.map((category, index) => (
                 <Link
                   key={category.titleKey}
-                  href={category.href}
+                  href={`/${locale}${category.href}`}
                   className={`group relative isolate min-h-[22rem] overflow-hidden rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-500 ${
                     index === 0 || index === 3 ? 'lg:col-span-7' : 'lg:col-span-5'
                   }`}
@@ -221,7 +195,7 @@ export default async function HomePage() {
                 <p className="mt-4 text-base leading-7 text-slate-600">{t('bestsellers.description')}</p>
               </div>
               <Link
-                href="/products"
+                href={`/${locale}/products`}
                 className="inline-flex items-center gap-2 text-sm font-semibold text-orange-600 underline decoration-orange-200 underline-offset-8 transition hover:decoration-orange-600 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-500"
               >
                 {t('viewAll')}
@@ -229,9 +203,9 @@ export default async function HomePage() {
               </Link>
             </div>
 
-            {bestsellers.products.length > 0 ? (
+            {selection.products.length > 0 ? (
               <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-                {bestsellers.products.slice(0, 8).map((product) => (
+                {selection.products.map((product) => (
                   <ProductCard key={product.id} product={product} showDescription={false} />
                 ))}
               </div>
@@ -256,101 +230,12 @@ export default async function HomePage() {
               </Link>
             </div>
             <div className="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-              {buyingGuides.map((guide) => (
+              {buyingGuides.slice(0, 4).map((guide) => (
                 <Link key={guide.slug} href={`/${locale}/guides/${guide.slug}`} className="group flex min-h-40 flex-col justify-between rounded-xl border border-slate-200 bg-white p-6 transition hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-500">
                   <div className="flex items-center justify-between gap-3 text-[11px] font-bold uppercase tracking-wider"><span className="text-orange-700">{guide.audience}</span><span className="text-slate-400">{guide.readTime}</span></div>
                   <h3 className="mt-8 text-xl font-semibold tracking-tight text-slate-950 transition-colors group-hover:text-orange-600">{guide.title}</h3>
                 </Link>
               ))}
-            </div>
-          </div>
-        </section>
-
-        <section className="bg-slate-950 py-20 text-white lg:py-28">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="grid gap-12 lg:grid-cols-[0.75fr_1.25fr] lg:items-end">
-              <div>
-                <h2 className="text-balance text-3xl font-bold tracking-[-0.025em] sm:text-4xl">
-                  {t('solutions.title')}
-                </h2>
-                <p className="mt-4 max-w-[54ch] text-base leading-7 text-slate-300">
-                  {t('solutions.description')}
-                </p>
-                <Link
-                  href="/solutions"
-                  className="mt-8 inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-orange-500 px-6 py-3 font-semibold text-white transition hover:bg-orange-600 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-400 active:translate-y-px"
-                >
-                  {t('hero.exploreKits')}
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </Link>
-              </div>
-
-              <div className="grid gap-3 sm:grid-cols-2">
-                {solutions.map((solution, index) => (
-                  <Link
-                    key={solution.title}
-                    href={solution.href}
-                    className={`group relative isolate overflow-hidden rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-400 ${
-                      index === 0 ? 'min-h-[25rem] sm:row-span-2' : 'min-h-[12rem]'
-                    }`}
-                  >
-                    <Image
-                      src={solution.image}
-                      alt=""
-                      fill
-                      sizes="(min-width: 1024px) 30vw, (min-width: 640px) 50vw, 100vw"
-                      className="object-cover transition duration-700 ease-out group-hover:scale-[1.04]"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-transparent" />
-                    <div className="relative flex h-full min-h-[inherit] flex-col justify-end p-5">
-                      <h3 className="text-lg font-semibold text-white">{solution.title}</h3>
-                      <p className="mt-2 line-clamp-2 text-sm leading-6 text-slate-200">{solution.description}</p>
-                      <span className="mt-3 text-xs font-semibold text-orange-300">{t('hero.exploreKits')}</span>
-                    </div>
-                  </Link>
-                ))}
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section className="overflow-hidden bg-slate-50 py-20 lg:py-28">
-          <div className="mx-auto grid max-w-7xl gap-12 px-4 sm:px-6 lg:grid-cols-[0.85fr_1.15fr] lg:items-center lg:px-8">
-            <div className="max-w-2xl">
-              <h2 className="text-balance text-3xl font-bold tracking-[-0.025em] text-slate-950 sm:text-4xl">
-                {t('contentStudio.title')}
-              </h2>
-              <p className="mt-5 max-w-[65ch] text-base leading-7 text-slate-600">
-                {t('contentStudio.desc')}
-              </p>
-              <Link
-                href="/solutions"
-                className="mt-8 inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-slate-950 px-6 py-3 font-semibold text-white transition hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-500 active:translate-y-px"
-              >
-                {t('contentStudio.cta')}
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-            </div>
-
-            <div className="relative min-h-[28rem] sm:min-h-[34rem]">
-              <div className="absolute left-0 top-0 h-[72%] w-[78%] overflow-hidden rounded-xl shadow-[0_24px_60px_rgba(15,23,42,0.16)]">
-                <Image
-                  src="/images/scenarios/hospitality.jpg"
-                  alt="Hospitality room with a large projection screen"
-                  fill
-                  sizes="(min-width: 1024px) 42vw, 78vw"
-                  className="object-cover"
-                />
-              </div>
-              <div className="absolute bottom-0 right-0 h-[62%] w-[68%] overflow-hidden rounded-xl border-[6px] border-slate-50 shadow-[0_24px_60px_rgba(15,23,42,0.18)]">
-                <Image
-                  src="/images/scenarios/education.jpg"
-                  alt="Projection equipment used in an education setting"
-                  fill
-                  sizes="(min-width: 1024px) 36vw, 68vw"
-                  className="object-cover"
-                />
-              </div>
             </div>
           </div>
         </section>
@@ -377,7 +262,6 @@ export default async function HomePage() {
           </div>
         </section>
 
-        <RealWorldApplications />
         <ShippingDelivery />
 
         <section className="bg-orange-500 py-16 text-orange-950 lg:py-20">
@@ -395,7 +279,7 @@ export default async function HomePage() {
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
               <Link
-                href="/wholesale"
+                href={`/${locale}/wholesale`}
                 className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-orange-950/30 px-6 py-3 font-semibold text-orange-950 transition hover:bg-orange-400 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-950 active:translate-y-px"
               >
                 {t('b2b.cta')}

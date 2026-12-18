@@ -33,7 +33,6 @@ export function Footer() {
       { href: `/${locale}/contact`, label: tNav('contact') },
       { href: `/${locale}/about`, label: t('whyChooseUs') },
       { href: `/${locale}/oem-modules`, label: 'OEM Modules' },
-      { href: `/${locale}/professional-projection-mapping`, label: 'Professional AV & Mapping' },
       { href: `/${locale}/contact`, label: t('wholesaleInquiry') },
     ],
     support: isOemPage ? [
@@ -51,14 +50,10 @@ export function Footer() {
     ],
   };
 
-  const socialLinks = isOemPage ? [
+  const socialLinks = [
     { href: 'https://www.facebook.com/profile.php?id=61593933420278', label: 'Facebook' },
     { href: 'https://www.instagram.com/reachprojector/', label: 'Instagram' },
     { href: 'https://www.linkedin.com/in/chris-chen-488993186/?locale=en', label: 'LinkedIn' },
-  ] : [
-    { href: 'https://facebook.com', label: 'Facebook' },
-    { href: 'https://instagram.com', label: 'Instagram' },
-    { href: 'https://linkedin.com', label: 'LinkedIn' },
   ];
 
   return (

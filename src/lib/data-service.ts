@@ -86,6 +86,20 @@ export interface ProductListResult {
   totalPages: number;
 }
 
+function normalizePublicProduct(product: Product): Product {
+  if (product.slug !== 'awol-valerion-streammaster-plus-2-4k-rgb-triple-laser-projector') return product;
+  const name = 'AWOL VisionMaster Plus2';
+  const rename = (value: string | null) =>
+    value?.replace(/(?:AWOL\s+)?Valerion StreamMaster Plus\s*2\b/gi, name) ?? null;
+  return {
+    ...product, name, brand: 'AWOL',
+    seo_title: name,
+    meta_description: rename(product.meta_description),
+    short_description: rename(product.short_description),
+    description: rename(product.description),
+  };
+}
+
 export async function getProducts(filters: ProductFilters = {}): Promise<ProductListResult> {
   const {
     categorySlug,
@@ -202,7 +216,7 @@ export async function getProducts(filters: ProductFilters = {}): Promise<Product
 
   const total = count ?? 0;
   return {
-    products: data as Product[],
+    products: (data as Product[]).map(normalizePublicProduct),
     total,
     page,
     pageSize,
@@ -229,13 +243,13 @@ export async function getProductBySlug(slug: string): Promise<Product | null> {
     const mediaBackup = importData.admin_media_backup && typeof importData.admin_media_backup === "object"
       ? importData.admin_media_backup as Record<string, unknown>
       : {};
-    return {
+    return normalizePublicProduct({
       ...data,
       images: Array.isArray(data.images) && data.images.length
         ? data.images
         : Array.isArray(mediaBackup.images) ? mediaBackup.images : [],
       detail_content: data.detail_content || mediaBackup.detail_content || importData.detail_content,
-    } as Product;
+    } as Product);
   } catch (error) {
     console.error('[DataService] getProductBySlug error:', error);
     return null;
@@ -255,7 +269,7 @@ export async function getRelatedProducts(productId: string, categoryId: string, 
       console.warn('[DataService] Failed to fetch related products:', error.message);
       return [];
     }
-    return data as Product[];
+    return (data as Product[]).map(normalizePublicProduct);
   } catch (error) {
     console.error('[DataService] getRelatedProducts error:', error);
     return [];
