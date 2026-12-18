@@ -51,14 +51,10 @@ export function Footer() {
     ],
   };
 
-  const socialLinks = isOemPage ? [
+  const socialLinks = [
     { href: 'https://www.facebook.com/profile.php?id=61593933420278', label: 'Facebook' },
     { href: 'https://www.instagram.com/reachprojector/', label: 'Instagram' },
     { href: 'https://www.linkedin.com/in/chris-chen-488993186/?locale=en', label: 'LinkedIn' },
-  ] : [
-    { href: 'https://facebook.com', label: 'Facebook' },
-    { href: 'https://instagram.com', label: 'Instagram' },
-    { href: 'https://linkedin.com', label: 'LinkedIn' },
   ];
 
   return (
