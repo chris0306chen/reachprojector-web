@@ -103,7 +103,7 @@ export default async function ProductsPage({ params: routeParams, searchParams }
         <h3 className="text-sm font-semibold text-slate-950">{t('filters.category')}</h3>
         <div className="mt-3 flex flex-wrap gap-2 lg:block lg:space-y-1">
           <Link
-            href="/products"
+            href={`/${locale}/products`}
             className={`block rounded-lg px-3 py-2 text-sm transition ${
               !params.category
                 ? 'bg-slate-950 font-semibold text-white'
@@ -120,7 +120,7 @@ export default async function ProductsPage({ params: routeParams, searchParams }
                 <summary className={`flex cursor-pointer list-none items-center justify-between rounded-lg px-3 py-2 text-sm transition marker:content-none ${
                   isActive ? 'bg-slate-100 font-semibold text-slate-950' : 'text-slate-700 hover:bg-slate-100 hover:text-slate-950'
                 }`}>
-                  <Link href={`/products?category=${category.slug}`} className="min-w-0 flex-1">
+                  <Link href={`/${locale}/products?category=${category.slug}`} className="min-w-0 flex-1">
                     {category.name}
                   </Link>
                   {children.length > 0 && <span aria-hidden="true" className="ms-3 text-slate-400 transition group-open:rotate-180">⌄</span>}
@@ -130,7 +130,7 @@ export default async function ProductsPage({ params: routeParams, searchParams }
                     {children.map((child) => (
                       <Link
                         key={child.slug}
-                        href={`/products?category=${child.slug}`}
+                        href={`/${locale}/products?category=${child.slug}`}
                         className={`block rounded-lg px-3 py-2 text-sm transition ${
                           params.category === child.slug
                             ? 'bg-slate-950 font-semibold text-white'
@@ -154,7 +154,7 @@ export default async function ProductsPage({ params: routeParams, searchParams }
           {brands.map((brand) => (
             <Link
               key={brand}
-              href={`/products?brand=${encodeURIComponent(brand)}${params.category ? `&category=${params.category}` : ''}`}
+              href={`/${locale}/products?brand=${encodeURIComponent(brand)}${params.category ? `&category=${params.category}` : ''}`}
               className={`block rounded-lg px-3 py-2 text-sm transition ${
                 params.brand === brand
                   ? 'bg-orange-50 font-semibold text-orange-700'
@@ -179,7 +179,7 @@ export default async function ProductsPage({ params: routeParams, searchParams }
           ].map((range) => (
             <Link
               key={range.label}
-              href={`/products?minPrice=${range.min}${range.max ? `&maxPrice=${range.max}` : ''}${params.category ? `&category=${params.category}` : ''}`}
+              href={`/${locale}/products?minPrice=${range.min}${range.max ? `&maxPrice=${range.max}` : ''}${params.category ? `&category=${params.category}` : ''}`}
               className="block rounded-lg px-3 py-2 text-sm text-slate-600 transition hover:bg-slate-100 hover:text-slate-950"
             >
               {range.label}
@@ -195,7 +195,7 @@ export default async function ProductsPage({ params: routeParams, searchParams }
       <div className="border-b border-slate-200 bg-white">
         <div className="mx-auto max-w-7xl px-4 py-3 sm:px-6 lg:px-8">
           <nav className="flex items-center gap-2 text-sm">
-            <Link href="/" className="text-slate-500 hover:text-slate-900 transition-colors">{t('breadcrumb.home')}</Link>
+            <Link href={`/${locale}`} className="text-slate-500 hover:text-slate-900 transition-colors">{t('breadcrumb.home')}</Link>
             <span className="text-slate-300">/</span>
             <span className="text-slate-900 font-medium">{t('title')}</span>
             {params.category && (

@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { ChevronLeft, ChevronRight, ArrowUpDown } from 'lucide-react';
 import { ProductCard } from '@/components/product-card';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import type { Product } from '@/storage/database/shared/schema';
 
 interface ProductsClientProps {
@@ -27,6 +27,7 @@ export function ProductsClient({
   currentBrand,
   currentSearch,
 }: ProductsClientProps) {
+  const locale = useLocale();
   const t = useTranslations('products');
   const buildUrl = (params: Record<string, string | undefined>) => {
     const searchParams = new URLSearchParams();
@@ -42,7 +43,7 @@ export function ProductsClient({
         searchParams.set(key, value);
       }
     });
-    return `/products?${searchParams.toString()}`;
+    return `/${locale}/products?${searchParams.toString()}`;
   };
 
   return (
@@ -81,7 +82,7 @@ export function ProductsClient({
         <div className="rounded-xl border border-slate-200 bg-white px-6 py-16 text-center">
           <p className="mb-2 text-lg font-semibold text-slate-950">{t('noProducts')}</p>
           <p className="mb-5 text-sm text-slate-500">{t('noProductsDesc')}</p>
-          <Link href="/products" className="text-sm font-semibold text-orange-600 underline decoration-orange-200 underline-offset-8 hover:decoration-orange-600">
+          <Link href={`/${locale}/products`} className="text-sm font-semibold text-orange-600 underline decoration-orange-200 underline-offset-8 hover:decoration-orange-600">
             {t('viewAllProducts')}
           </Link>
         </div>

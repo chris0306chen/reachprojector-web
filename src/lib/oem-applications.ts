@@ -1,3 +1,5 @@
+import { russianApplications } from './oem-applications-ru'
+
 export type OemApplication = {
   slug: string
   title: string
@@ -28,7 +30,7 @@ export const oemApplications: OemApplication[] = [
     slug: 'embedded-display',
     title: 'Embedded Display Modules',
     summary: 'Projection assemblies for equipment manufacturers building display capability into their own hardware.',
-    fit: 'Start with the available envelope, image size, throw distance and control interface. A module is selected only after those constraints are understood.',
+    fit: 'For a short-throw projection module, divide the lens-to-surface distance by the image width to estimate the throw ratio. Specify the closest focus distance separately. For an HDMI driver board, include your video source, input timing and the space available for cables and cooling.',
     requirements: ['Optical envelope and mounting points', 'Target image size and throw distance', 'Resolution and brightness target', 'Input interface and control method', 'Power budget and thermal path'],
     integration: ['Mechanical clearance and lens protection', 'Power conversion and heat removal', 'Focus, image flip and installation orientation', 'Controller, firmware and test-pattern workflow'],
     questions: ['What equipment will contain the module?', 'What are the maximum module dimensions?', 'What image size and working distance are required?', 'How many samples and pilot units are expected?'],
@@ -71,8 +73,8 @@ export const oemApplications: OemApplication[] = [
   },
 ]
 
-export function getOemApplication(slug: string) {
-  return oemApplications.find((application) => application.slug === slug)
+export function getOemApplication(slug: string, locale = 'en') {
+  return (locale === 'ru' ? russianApplications : oemApplications).find((application) => application.slug === slug)
 }
 
 // Populated only from supplier-confirmed source data. Keep empty until that file is supplied.
