@@ -7,13 +7,24 @@ import { buildLocalizedAlternates, generateBreadcrumbSchema, SITE_NAME, SITE_URL
 
 type GuidePageProps = { params: Promise<{ locale: string; slug: string }> }
 
+function guideForLocale(slug: string, locale: string) {
+  const guide = getBuyingGuide(slug)
+  if (!guide || locale !== 'ar' || slug !== 'projector-distance-for-100-inch-screen') return guide
+  return {
+    ...guide,
+    title: 'ما المسافة المناسبة بين البروجكتور وشاشة 100 بوصة؟',
+    description: 'احسب مسافة الإسقاط لشاشة 100 بوصة بنسبة عرض إلى ارتفاع 16:9، وتحقق من موضع العدسة قبل تركيب الحامل.',
+    directAnswer: 'عرض الصورة نحو 2.214 متر. اضرب هذا العرض في نسبة الإسقاط الخاصة بجهازك. مثلاً، عند نسبة 1.2:1 تكون المسافة من العدسة إلى الشاشة نحو 2.66 متر. للأجهزة فائقة القصر، راجع مخطط التركيب لتحديد المسافة بين الجهاز والجدار. الشرح التفصيلي أدناه باللغة الإنجليزية.',
+  }
+}
+
 export function generateStaticParams() {
   return buyingGuides.map((guide) => ({ slug: guide.slug }))
 }
 
 export async function generateMetadata({ params }: GuidePageProps): Promise<Metadata> {
   const { locale, slug } = await params
-  const guide = getBuyingGuide(slug)
+  const guide = guideForLocale(slug, locale)
   if (!guide) return {}
   return {
     title: `${guide.title} | ${SITE_NAME}`,
@@ -25,7 +36,7 @@ export async function generateMetadata({ params }: GuidePageProps): Promise<Meta
 
 export default async function GuidePage({ params }: GuidePageProps) {
   const { locale, slug } = await params
-  const guide = getBuyingGuide(slug)
+  const guide = guideForLocale(slug, locale)
   if (!guide) notFound()
 
   const url = `${SITE_URL}/${locale}/guides/${guide.slug}`
@@ -59,7 +70,7 @@ export default async function GuidePage({ params }: GuidePageProps) {
         </header>
 
         <section className="my-10 rounded-2xl border-l-4 border-orange-500 bg-orange-50 p-6 sm:p-8">
-          <h2 className="text-sm font-bold uppercase tracking-wider text-orange-800">The short answer</h2>
+          <h2 className="text-sm font-bold uppercase tracking-wider text-orange-800">{locale === 'ar' && slug === 'projector-distance-for-100-inch-screen' ? 'الإجابة المختصرة' : 'The short answer'}</h2>
           <p className="mt-3 text-base leading-8 text-slate-800">{guide.directAnswer}</p>
         </section>
 

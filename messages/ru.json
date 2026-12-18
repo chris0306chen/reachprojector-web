@@ -236,6 +236,10 @@
     "prev": "Назад",
     "next": "Далее",
     "items": {
+      "xgimi-x50-ultra-max-4k-laser-projector": {
+        "name": "Лазерный проектор XGIMI X50 Ultra Max 4K",
+        "shortDescription": "XGIMI X50 Ultra Max с лазерным источником света RGB: разрешение 4K UHD, яркость 7000 лм CVIA и проекционное отношение 0,98–2,0:1."
+      },
       "vidda-big-eye-m2-pro-flagship-edition-4k-triple-laser-projector-1800-cvia-lumens-1-3-optical-zoom-360-gimbal": {
         "name": "Лазерный проектор Vidda Big Eye M2 Pro Flagship Edition 4K",
         "shortDescription": "Vidda Big Eye M2 Pro Flagship Edition: трёхлазерный проектор 4K, 1800 лм CVIA, оптический зум 1,3× и поворотная подставка на 360°."
