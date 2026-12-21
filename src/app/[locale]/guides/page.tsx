@@ -1,3 +1,4 @@
+import { localizeGuide } from '@/lib/distance-guide'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { ArrowRight, BookOpen, Building2, Home } from 'lucide-react'
@@ -37,13 +38,13 @@ export default async function GuidesPage({ params }: { params: Promise<{ locale:
           </div>
 
           <div className="grid gap-6 md:grid-cols-2">
-            {buyingGuides.map((guide) => (
+            {buyingGuides.map((item) => localizeGuide(item, locale)).map((guide) => (
               <article key={guide.slug} className="group flex min-h-80 flex-col rounded-2xl border border-slate-200 bg-white p-7 transition hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-lg">
                 <div className="flex items-center justify-between gap-4 text-xs font-semibold uppercase tracking-wider"><span className="text-orange-700">{guide.audience}</span><span className="text-slate-400">{guide.readTime}</span></div>
                 <BookOpen className="mt-8 h-8 w-8 text-slate-300" />
                 <h2 className="mt-5 text-2xl font-semibold tracking-tight text-slate-950">{guide.title}</h2>
                 <p className="mt-3 flex-1 text-sm leading-7 text-slate-600">{guide.description}</p>
-                <Link href={`/${locale}/guides/${guide.slug}`} className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-slate-950 transition group-hover:text-orange-600">{ru ? 'Читать на английском' : 'Read guide'} <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" /></Link>
+                <Link href={`/${locale}/guides/${guide.slug}`} className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-slate-950 transition group-hover:text-orange-600">{guide.labels?.read ?? (ru ? 'Читать на английском' : 'Read guide')} <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" /></Link>
               </article>
             ))}
           </div>
