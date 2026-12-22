@@ -16,6 +16,7 @@ import ShippingDelivery from '@/components/shipping-delivery';
 import { getProducts, getStorefrontCategories } from '@/lib/data-service';
 import { generateWebSiteSchema } from '@/lib/seo';
 import { buyingGuides } from '@/lib/guides';
+import { guideLocale } from '@/lib/distance-guide';
 
 export const dynamic = 'force-dynamic';
 
@@ -233,7 +234,7 @@ export default async function HomePage() {
             </div>
             <div className="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
               {buyingGuides.slice(0, 4).map((guide) => (
-                <Link key={guide.slug} href={`/${locale}/guides/${guide.slug}`} className="group flex min-h-40 flex-col justify-between rounded-xl border border-slate-200 bg-white p-6 transition hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-500">
+                <Link key={guide.slug} href={`/${guideLocale(guide.slug, locale)}/guides/${guide.slug}`} className="group flex min-h-40 flex-col justify-between rounded-xl border border-slate-200 bg-white p-6 transition hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-500">
                   <div className="flex items-center justify-between gap-3 text-[11px] font-bold uppercase tracking-wider"><span className="text-orange-700">{guide.audience}</span><span className="text-slate-400">{guide.readTime}</span></div>
                   <h3 className="mt-8 text-xl font-semibold tracking-tight text-slate-950 transition-colors group-hover:text-orange-600">{guide.title}</h3>
                 </Link>

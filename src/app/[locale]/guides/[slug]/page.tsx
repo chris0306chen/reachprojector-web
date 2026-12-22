@@ -1,10 +1,10 @@
-import { localizeGuide } from '@/lib/distance-guide'
+import { guideAlternates, localizeGuide } from '@/lib/distance-guide'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ArrowLeft, ArrowRight, Check, ExternalLink } from 'lucide-react'
 import { buyingGuides, getBuyingGuide } from '@/lib/guides'
-import { buildLocalizedAlternates, generateBreadcrumbSchema, SITE_NAME, SITE_URL } from '@/lib/seo'
+import { generateBreadcrumbSchema, SITE_NAME, SITE_URL } from '@/lib/seo'
 
 type GuidePageProps = { params: Promise<{ locale: string; slug: string }> }
 
@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: GuidePageProps): Promise<Meta
   return {
     title: `${guide.title} | ${SITE_NAME}`,
     description: guide.description,
-    alternates: buildLocalizedAlternates(locale, `/guides/${guide.slug}`),
+    alternates: guideAlternates(slug, locale),
     openGraph: { title: guide.title, description: guide.description, type: 'article' },
   }
 }
@@ -32,7 +32,7 @@ export default async function GuidePage({ params }: GuidePageProps) {
   const guide = localizeGuide(original, locale)
   const labels = guide.labels
 
-  const url = `${SITE_URL}/${locale}/guides/${guide.slug}`
+  const url = guideAlternates(slug, locale).canonical
   const articleSchema = {
     '@context': 'https://schema.org',
     '@type': 'Article',
@@ -52,7 +52,7 @@ export default async function GuidePage({ params }: GuidePageProps) {
   ])
 
   return (
-    <article dir={labels && locale === 'ar' ? 'rtl' : 'ltr'} className="bg-white pb-20 pt-28 lg:pb-28 lg:pt-36">
+    <article lang={labels ? locale : 'en'} dir={labels && locale === 'ar' ? 'rtl' : 'ltr'} className="bg-white pb-20 pt-28 lg:pb-28 lg:pt-36">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
       <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
