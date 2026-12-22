@@ -82,6 +82,11 @@ export default async function middleware(request: NextRequest) {
         return NextResponse.redirect(loginUrl);
       }
     }
+    if (pathname.startsWith('/admin')) {
+      const headers = new Headers(request.headers);
+      headers.set('x-next-intl-locale', 'zh-CN');
+      return NextResponse.next({ request: { headers } });
+    }
     return NextResponse.next();
   }
 

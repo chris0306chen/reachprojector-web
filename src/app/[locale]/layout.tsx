@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
-import { locales, type Locale, rtlLocales } from '@/i18n/config';
+import { locales, type Locale } from '@/i18n/config';
 import { Header } from '@/components/layout/header';
 import { Footer } from '@/components/layout/footer';
 import { WhatsAppFloat } from '@/components/WhatsAppFloat';
@@ -51,20 +51,16 @@ export default async function LocaleLayout({
 
   const messages = await getMessages();
   const categories = await getStorefrontCategories();
-  const isRtl = rtlLocales.includes(locale as Locale);
-  const dir = isRtl ? 'rtl' : 'ltr';
 
   return (
-    <html lang={locale} dir={dir}>
-      <body className="antialiased">
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(generateOrganizationSchema()) }} />
-        <NextIntlClientProvider messages={messages}>
-          <Header categories={categories.map(({ id, name, slug, parent_id, sort_order }) => ({ id, name, slug, parent_id, sort_order }))} />
-          <main className="min-h-screen">{children}</main>
-          <Footer categorySlugs={categories.map((category) => category.slug)} />
-          <WhatsAppFloat />
-        </NextIntlClientProvider>
-      </body>
-    </html>
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(generateOrganizationSchema()) }} />
+      <NextIntlClientProvider messages={messages}>
+        <Header categories={categories.map(({ id, name, slug, parent_id, sort_order }) => ({ id, name, slug, parent_id, sort_order }))} />
+        <main className="min-h-screen">{children}</main>
+        <Footer categorySlugs={categories.map((category) => category.slug)} />
+        <WhatsAppFloat />
+      </NextIntlClientProvider>
+    </>
   );
 }
