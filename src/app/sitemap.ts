@@ -2,6 +2,7 @@ import type { MetadataRoute } from 'next'
 import { locales } from '@/i18n/config'
 import { getStorefrontCategories } from '@/lib/data-service'
 import { buyingGuides } from '@/lib/guides'
+import { guideAlternates, guideLocale } from '@/lib/distance-guide'
 
 export const revalidate = 3600
 
@@ -42,7 +43,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const productPages: MetadataRoute.Sitemap = products.flatMap((product) => locales.map((locale) => ({ url: `${SITE_URL}/${locale}/products/${product.slug}`, lastModified: new Date(product.updatedAt), changeFrequency: 'weekly' as const, priority: 0.6, alternates: buildAlternates(`/products/${product.slug}`) })))
   const guidePages: MetadataRoute.Sitemap = locales.flatMap((locale) => [
     { url: `${SITE_URL}/${locale}/guides`, lastModified: SITE_LAST_MODIFIED, changeFrequency: 'weekly' as const, priority: 0.8, alternates: buildAlternates('/guides') },
-    ...buyingGuides.map((guide) => ({ url: `${SITE_URL}/${locale}/guides/${guide.slug}`, lastModified: new Date(guide.updatedAt), changeFrequency: 'monthly' as const, priority: 0.7, alternates: buildAlternates(`/guides/${guide.slug}`) })),
+    ...buyingGuides.filter(guide => guideLocale(guide.slug, locale) === locale).map(guide => {
+      const { canonical, languages } = guideAlternates(guide.slug, locale)
+      return { url: canonical, lastModified: new Date(guide.updatedAt), changeFrequency: 'monthly' as const, priority: 0.7, alternates: { languages } }
+    }),
   ])
   return [...staticPages, ...categoryPages, ...guidePages, ...productPages]
 }

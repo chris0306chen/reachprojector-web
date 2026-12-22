@@ -79,9 +79,8 @@ export default async function ProductsPage({ params: routeParams, searchParams }
   const t = await getTranslations('products');
   const params = await searchParams;
   if (['category', 'brand', 'search', 'sort', 'page', 'minPrice', 'maxPrice'].some(key => Array.isArray(params[key as keyof typeof params]))) notFound();
-  if (params.category === '4k-laser-projectors' || params.category === 'projector-mounts') {
-    const category = params.category === 'projector-mounts' ? 'projector-mounts-stands' : 'projectors';
-    permanentRedirect(`/${locale}/products?${new URLSearchParams({ ...params, category })}`);
+  if (params.category === '4k-laser-projectors') {
+    permanentRedirect(`/${locale}/products?${new URLSearchParams({ ...params, category: 'projectors' })}`);
   }
   const page = Number(params.page || '1');
   if (!Number.isSafeInteger(page) || page < 1) notFound();
@@ -103,6 +102,9 @@ export default async function ProductsPage({ params: routeParams, searchParams }
   ]);
 
   // An unavailable catalog lookup is not evidence that a category was retired.
+  if (params.category === 'projector-mounts' && categories.some(c => c.slug === 'projector-mounts-stands')) {
+    permanentRedirect(`/${locale}/products?${new URLSearchParams({ ...params, category: 'projector-mounts-stands' })}`);
+  }
   if (params.category && categories.length && !categories.some(c => c.slug === params.category)) notFound();
   if (params.brand && brands.length && !brands.includes(params.brand)) notFound();
   if (result.total > 0 && page > result.totalPages) notFound();

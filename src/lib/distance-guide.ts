@@ -1,4 +1,6 @@
 import type { BuyingGuide, GuideSection } from './guides'
+import { regionalGuides } from './regional-guide'
+import { buildLocalizedAlternates, SITE_URL } from './seo'
 
 const ru = {
   title: 'На каком расстоянии от экрана 100 дюймов установить проектор?',
@@ -70,9 +72,64 @@ const ar: typeof ru = {
   ],
 }
 
+const es: typeof ru = {
+  ...regionalGuides.es,
+  title: '¿A qué distancia se coloca el proyector para una pantalla de 100 pulgadas?',
+  description: 'Calcula la distancia entre la lente y una pantalla 16:9 de 100 pulgadas y comprueba si cabe el proyector antes de instalarlo.',
+  directAnswer: 'Multiplica el ancho de la imagen (2,214 m) por la relación de tiro. Para una relación de 1,2:1, la lente debe quedar a unos 2,66 m de la pantalla.',
+  method: 'Comprueba el plano de instalación del modelo y la lente antes de fijar el soporte.',
+  sources: ['BenQ: tamaño de pantalla y relación de tiro', 'Epson: distancia de proyección', 'Manual del BenQ LU9750: ejemplo de instalación'],
+  prompt: '¿Cabe el proyector en tu sala?', contact: 'Enviar las medidas de la sala',
+  sections: [
+    { title: 'Mide el ancho de la imagen', paragraphs: ['Las 100 pulgadas corresponden a la diagonal. Para 16:9, multiplica la diagonal por 16 y divide por √337. Para la altura, usa 9 en lugar de 16. La imagen mide unos 221,4 × 124,5 cm sin el marco.'] },
+    { title: 'Ejemplos de relación de tiro y distancia', paragraphs: ['Son cálculos aproximados. Verifica el rango real de la lente.'], checklist: ['0,5:1 — 1,11 m', '1,0:1 — 2,21 m', '1,2:1 — 2,66 m', '1,5:1 — 3,32 m', '2,0:1 — 4,43 m'] },
+    { title: 'Una sala de 3 m no siempre ofrece 3 m de tiro', paragraphs: ['Mide desde la lente, no desde la pared trasera. Descuenta el espacio necesario para el equipo, los cables y la ventilación. Si dispones de 3 m útiles, necesitas una relación de 3 ÷ 2,214 ≈ 1,36:1. Si queda fuera del rango, cambia la ubicación o la diagonal. El cálculo no determina el brillo ni la distancia de visionado.'] },
+    { title: 'Antes de taladrar', checklist: ['Comprueba el formato y las diagonales admitidas.', 'Verifica el zoom y la altura de montaje en el plano del fabricante.', 'Deja espacio para el marco, los cables y el flujo de aire.', 'Prueba la imagen desde la posición prevista.'] },
+    { title: 'Tiro ultracorto: mide también el mueble', paragraphs: ['La distancia óptica no es la separación entre el proyector y la pared. Consulta el plano del modelo para calcular la profundidad del mueble y la altura del borde inferior de la pantalla.'] },
+    { title: 'Qué medidas enviar', paragraphs: ['Indica la diagonal, el ancho y alto de la pared, la ubicación de la lente o del mueble, la luz ambiental y los modelos previstos. Para proyectos, incluye cantidades, fuentes de vídeo, destino y un plano por tipo de sala.'] },
+  ],
+}
+
+const zh: typeof ru = {
+  ...regionalGuides.zh,
+  title: '投 100 英寸画面，投影仪离幕布多远？',
+  description: '按 16:9 画面和镜头投射比计算百寸投影距离，安装前核对吊架、搁板和电视柜的位置。',
+  directAnswer: '用画面宽度 2.214 米乘以投射比。例如投射比为 1.2:1，镜头到幕面的距离约为 2.66 米。',
+  method: '固定支架前，请以对应机型和镜头的安装图为准。',
+  sources: ['明基：屏幕尺寸与投射比计算', '爱普生：投影距离和位置', '明基 LU9750 手册：特定机型的安装示例'],
+  prompt: '想确认房间能否放下这台投影仪？', contact: '发送房间尺寸',
+  sections: [
+    { title: '先算画面宽度', paragraphs: ['100 英寸指对角线。16:9 画面的宽度是对角线乘以 16 再除以 √337，高度则将 16 换成 9。换算后约为 221.4 × 124.5 厘米，不含边框。'] },
+    { title: '常见投射比的距离示例', paragraphs: ['以下为取整后的估算值，须确认实际镜头支持目标尺寸。'], checklist: ['0.5:1 — 1.11 米', '1.0:1 — 2.21 米', '1.2:1 — 2.66 米', '1.5:1 — 3.32 米', '2.0:1 — 4.43 米'] },
+    { title: '房间进深 3 米，不代表投射距离有 3 米', paragraphs: ['从镜头量到幕面，给机身、搁板、接线和散热留出空间。如果净投射距离确有 3 米，需要的投射比约为 3 ÷ 2.214 ≈ 1.36:1。超出镜头范围时，要移动机器或调整画面尺寸。这个计算无法判断亮度和观看距离。'] },
+    { title: '钻孔前核对', checklist: ['型号、镜头、画面比例和尺寸范围。', '按厂商安装图确认变焦范围和安装高度。', '预留边框、走线和通风空间。', '在计划位置试投，再固定支架。'] },
+    { title: '超短焦机型还要量电视柜', paragraphs: ['光学投射距离不是机身到墙面的间隙。根据具体型号的安装图，同时核对柜体深度和幕布下沿高度。'] },
+    { title: '需要提供哪些尺寸？', paragraphs: ['请提供目标尺寸、墙面宽高、镜头或柜体位置、环境光和意向型号。多房间项目请补充数量、信号源、目的地和各类房间的独立尺寸图。'] },
+  ],
+}
+
+const translations: Record<string, Record<string, typeof ru>> = {
+  'projector-distance-for-100-inch-screen': { ru, ar, es, zh },
+  'international-projector-regional-version-checklist': regionalGuides,
+}
+
+export function guideLocale(slug: string, locale: string) {
+  return translations[slug]?.[locale] ? locale : 'en'
+}
+
+export function guideAlternates(slug: string, locale: string) {
+  const path = `/guides/${slug}`
+  const { languages } = buildLocalizedAlternates(locale, path)
+  return {
+    canonical: `${SITE_URL}/${guideLocale(slug, locale)}${path}`,
+    languages: Object.fromEntries(Object.entries(languages).filter(([lang]) =>
+      lang === 'x-default' || guideLocale(slug, lang) === lang
+    )),
+  }
+}
+
 export function localizeGuide(guide: BuyingGuide, locale: string) {
-  const copy = guide?.slug === 'projector-distance-for-100-inch-screen'
-    ? (locale === 'ru' ? ru : locale === 'ar' ? ar : undefined) : undefined
+  const copy = translations[guide.slug]?.[locale]
   if (!copy) return { ...guide, labels: undefined }
   return {
     ...guide, ...copy, labels: copy,
