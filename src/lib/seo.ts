@@ -234,7 +234,7 @@ export function generateFAQSchema(faqs: FAQItem[]) {
 // ---------------------------------------------------------------------------
 
 export function generateItemListSchema(
-  items: { name: string; slug: string; price: number }[]
+  items: { name: string; slug: string; price: number }[], locale: string
 ) {
   return {
     '@context': 'https://schema.org',
@@ -243,7 +243,7 @@ export function generateItemListSchema(
       '@type': 'ListItem',
       position: index + 1,
       name: item.name,
-      url: `${SITE_URL}/products/${item.slug}`,
+      url: `${SITE_URL}/${locale}/products/${item.slug}`,
       offers: {
         '@type': 'Offer',
         price: item.price,

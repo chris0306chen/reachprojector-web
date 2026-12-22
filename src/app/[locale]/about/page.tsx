@@ -4,7 +4,8 @@ import { getTranslations } from 'next-intl/server';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
-  return { alternates: buildLocalizedAlternates(locale, '/about') };
+  const t = await getTranslations({ locale });
+  return { title: t('about.subtitle'), description: t('about.metaDescription'), alternates: buildLocalizedAlternates(locale, '/about') };
 }
 
 export const dynamic = 'force-dynamic';
