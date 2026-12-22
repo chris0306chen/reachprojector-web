@@ -190,6 +190,7 @@
     "authorizedDealerOf": "Authorized Dealer Of"
   },
   "products": {
+    "smartProjectors": "Home Smart Projectors",
     "title": "Products",
     "subtitle": "Compare verified projector specifications, regional configurations and purchase options for home and business use.",
     "breadcrumb": {
@@ -330,6 +331,7 @@
     "preShipmentCheck": "Configuration checked before shipment"
   },
   "about": {
+    "metaDescription": "Learn how REACH PROJECTOR helps buyers choose projectors and accessories and match optical engines and driver boards to equipment designs.",
     "subtitle": "About REACH PROJECTOR",
     "title": "Helping Buyers Choose the Right Projector",
     "description": "REACH PROJECTOR helps home and business buyers compare verified specifications, room fit, regional versions and international purchase requirements before ordering.",

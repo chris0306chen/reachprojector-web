@@ -190,6 +190,7 @@
     "authorizedDealerOf": "授权经销商"
   },
   "products": {
+    "smartProjectors": "家用智能投影仪",
     "title": "产品",
     "subtitle": "比较经过核实的投影仪规格、区域版本，以及适合家庭和商业用途的购买方式。",
     "breadcrumb": {
@@ -330,6 +331,7 @@
     "preShipmentCheck": "发货前核对产品配置"
   },
   "about": {
+    "metaDescription": "了解 REACH PROJECTOR 如何协助客户选购投影仪和配件，并为设备制造商匹配光机与驱动板。",
     "subtitle": "关于REACH PROJECTOR",
     "title": "围绕真实空间搭建投影方案",
     "description": "REACH PROJECTOR根据不同房间和使用需求，将投影仪与幕布、支架、家具和配件合理搭配，帮助客户规划完整观影环境。",

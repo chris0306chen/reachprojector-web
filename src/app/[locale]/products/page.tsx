@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { buildLocalizedAlternates, generateItemListSchema } from '@/lib/seo';
 import Link from 'next/link';
 import { getProducts, getStorefrontCategories, getBrands } from '@/lib/data-service';
-import { redirect } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import { ProductsClient } from './products-client';
 import { getTranslations } from 'next-intl/server';
 import { SlidersHorizontal } from 'lucide-react';
@@ -43,9 +43,22 @@ export async function generateMetadata({ params: routeParams, searchParams }: Pr
   const query = await searchParams
   const category = query?.category
   const meta = category ? CATEGORY_META[category] : null
+  const t = await getTranslations({ locale })
+  const categoryNames: Record<string, string> = {
+    projectors: t('home.categories.projectors'),
+    'ust-laser-tv': t('home.categories.ustLaser'),
+    'home-smart-projectors': t('products.smartProjectors'),
+  }
+  const name = category && Object.hasOwn(categoryNames, category) ? categoryNames[category] : undefined
   const path = category ? `/products?category=${encodeURIComponent(category)}` : '/products'
-  if (!meta) return { title: 'All Products | REACH PROJECTOR', alternates: buildLocalizedAlternates(locale, path) }
-  return { title: meta.title, description: meta.description, keywords: meta.keywords, alternates: buildLocalizedAlternates(locale, path) }
+  const filtered = query.brand || query.search || query.minPrice || query.maxPrice || query.sort
+  return {
+    title: name ? `${name} | REACH PROJECTOR` : meta?.title ?? `${t('products.filters.allProducts')} | REACH PROJECTOR`,
+    description: locale === 'en' && meta ? meta.description : t('products.subtitle'),
+    keywords: meta?.keywords,
+    alternates: buildLocalizedAlternates(locale, path),
+    ...(filtered ? { robots: { index: false, follow: true } } : {}),
+  }
 }
 
 interface ProductsPageProps {
@@ -65,11 +78,13 @@ export default async function ProductsPage({ params: routeParams, searchParams }
   const { locale } = await routeParams;
   const t = await getTranslations('products');
   const params = await searchParams;
+  if (['category', 'brand', 'search', 'sort', 'page', 'minPrice', 'maxPrice'].some(key => Array.isArray(params[key as keyof typeof params]))) notFound();
   if (params.category === '4k-laser-projectors' || params.category === 'projector-mounts') {
     const category = params.category === 'projector-mounts' ? 'projector-mounts-stands' : 'projectors';
-    redirect(`/${locale}/products?${new URLSearchParams({ ...params, category })}`);
+    permanentRedirect(`/${locale}/products?${new URLSearchParams({ ...params, category })}`);
   }
-  const page = parseInt(params.page || '1');
+  const page = Number(params.page || '1');
+  if (!Number.isSafeInteger(page) || page < 1) notFound();
   const sortBy = (params.sort as 'newest' | 'price_asc' | 'price_desc' | 'name') || 'newest';
 
   const [result, categories, brands] = await Promise.all([
@@ -86,6 +101,11 @@ export default async function ProductsPage({ params: routeParams, searchParams }
     getStorefrontCategories(),
     getBrands(),
   ]);
+
+  // An unavailable catalog lookup is not evidence that a category was retired.
+  if (params.category && categories.length && !categories.some(c => c.slug === params.category)) notFound();
+  if (params.brand && brands.length && !brands.includes(params.brand)) notFound();
+  if (result.total > 0 && page > result.totalPages) notFound();
 
   const primaryCategories = PRIMARY_CATEGORY_SLUGS
     .map((slug) => categories.find((category) => category.slug === slug))
@@ -250,7 +270,7 @@ export default async function ProductsPage({ params: routeParams, searchParams }
         </div>
       </div>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(generateItemListSchema(
-        result.products.map(p => ({ name: p.name, slug: p.slug, price: Number(p.price) || 0 }))
+        result.products.map(p => ({ name: p.name, slug: p.slug, price: Number(p.price) || 0 })), locale
       )) }} />
     </main>
   );

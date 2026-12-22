@@ -190,6 +190,7 @@
     "authorizedDealerOf": "Distribuidor autorizado de"
   },
   "products": {
+    "smartProjectors": "Proyectores inteligentes para el hogar",
     "title": "Productos",
     "subtitle": "Compare especificaciones verificadas, configuraciones regionales y opciones de compra para uso doméstico y profesional.",
     "breadcrumb": {
@@ -425,6 +426,7 @@
     "preShipmentCheck": "Configuración verificada antes del envío"
   },
   "about": {
+    "metaDescription": "Conoce cómo REACH PROJECTOR ayuda a elegir proyectores y accesorios y a seleccionar motores ópticos y placas de control para fabricantes.",
     "subtitle": "Sobre REACH PROJECTOR",
     "title": "Su socio confiable en electrónica premium",
     "description": "Fundada con la misión de llevar electrónica premium al mercado global, REACH PROJECTOR ha crecido hasta ser un nombre confiable en proyectores, impresoras y componentes de computadora. Conectamos fabricantes de clase mundial con clientes en todo el mundo.",
