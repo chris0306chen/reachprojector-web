@@ -41,7 +41,7 @@ export default function OrderLookupPage() {
   }
 
   return (
-    <main className="mx-auto max-w-2xl px-4 py-16">
+    <div className="mx-auto max-w-2xl px-4 py-16">
       <div className="mb-8 text-center">
         <PackageSearch className="mx-auto mb-4 h-10 w-10 text-orange-500" />
         <h1 className="text-3xl font-bold text-slate-900">{copy.lookupTitle}</h1>
@@ -71,6 +71,6 @@ export default function OrderLookupPage() {
           </dl>
         </section>
       )}
-    </main>
+    </div>
   );
 }

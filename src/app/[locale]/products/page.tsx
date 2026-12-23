@@ -6,6 +6,7 @@ import { notFound, permanentRedirect } from 'next/navigation';
 import { ProductsClient } from './products-client';
 import { getTranslations } from 'next-intl/server';
 import { SlidersHorizontal } from 'lucide-react';
+import { brandFilterLabel } from '@/lib/catalog-brands';
 
 export const dynamic = 'force-dynamic';
 
@@ -81,6 +82,9 @@ export default async function ProductsPage({ params: routeParams, searchParams }
   if (['category', 'brand', 'search', 'sort', 'page', 'minPrice', 'maxPrice'].some(key => Array.isArray(params[key as keyof typeof params]))) notFound();
   if (params.category === '4k-laser-projectors') {
     permanentRedirect(`/${locale}/products?${new URLSearchParams({ ...params, category: 'projectors' })}`);
+  }
+  if (params.brand && brandFilterLabel(params.brand) !== params.brand) {
+    permanentRedirect(`/${locale}/products?${new URLSearchParams({ ...params, brand: brandFilterLabel(params.brand) })}`);
   }
   const page = Number(params.page || '1');
   if (!Number.isSafeInteger(page) || page < 1) notFound();
@@ -213,7 +217,7 @@ export default async function ProductsPage({ params: routeParams, searchParams }
   );
 
   return (
-    <main className="min-h-screen bg-slate-50 text-slate-950">
+    <div className="min-h-screen bg-slate-50 text-slate-950">
       <div className="border-b border-slate-200 bg-white">
         <div className="mx-auto max-w-7xl px-4 py-3 sm:px-6 lg:px-8">
           <nav className="flex items-center gap-2 text-sm">
@@ -244,7 +248,6 @@ export default async function ProductsPage({ params: routeParams, searchParams }
               <SlidersHorizontal className="h-4 w-4 text-orange-500" aria-hidden="true" />
               {t('filters.title')}
             </span>
-            <span className="text-sm font-normal text-slate-500">{t('showingProducts', { count: result.total })}</span>
           </summary>
           <div className="border-t border-slate-200 p-5">{filters}</div>
         </details>
@@ -267,6 +270,8 @@ export default async function ProductsPage({ params: routeParams, searchParams }
               currentCategory={params.category}
               currentBrand={params.brand}
               currentSearch={params.search}
+              minPrice={params.minPrice}
+              maxPrice={params.maxPrice}
             />
           </div>
         </div>
@@ -274,6 +279,6 @@ export default async function ProductsPage({ params: routeParams, searchParams }
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(generateItemListSchema(
         result.products.map(p => ({ name: p.name, slug: p.slug, price: Number(p.price) || 0 })), locale
       )) }} />
-    </main>
+    </div>
   );
 }

@@ -16,3 +16,9 @@ export function cleanPublicProductText(value: string | null | undefined) {
     .replace(/\n{3,}/g, '\n\n')
     .trim();
 }
+
+export function distinctProductDescription(description: string, summary: string) {
+  return description.replace(/\s+/g, ' ').trim() === summary.replace(/\s+/g, ' ').trim()
+    ? ''
+    : description;
+}

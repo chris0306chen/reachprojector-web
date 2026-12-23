@@ -247,7 +247,7 @@ export const buyingGuides: BuyingGuide[] = [
       },
     ],
     sources: [{ label: 'Epson: Throw Distance and Positioning', url: 'https://epson.com/projector-guide-how-to-buy-a-projector-throw-distance-and-positioning' }],
-    cta: { label: 'Plan your room', href: '/solutions' },
+    cta: { label: 'Browse projectors', href: '/products' },
   },
   {
     slug: 'ddp-vs-dap-projector-shipping',
@@ -391,7 +391,7 @@ export const buyingGuides: BuyingGuide[] = [
       { label: 'Elite Screens: CLR/ALR fixed-frame comparison', url: 'https://www.elitescreens.com/wp-content/uploads/ALR_CLR_FixedFrameScreens_Comp.pdf' },
       { label: 'Elite Screens: Aeon CLR installation guidance', url: 'https://www.elitescreens.com/wp-content/uploads/UserGuide_AeonCLR_MType.pdf' },
     ],
-    cta: { label: 'Plan your room', href: '/solutions' },
+    cta: { label: 'Ask about screen compatibility', href: '/contact' },
   },
   {
     slug: 'international-projector-regional-version-checklist',

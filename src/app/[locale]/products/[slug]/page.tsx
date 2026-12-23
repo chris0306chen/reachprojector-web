@@ -1,5 +1,6 @@
 import { cleanPublicProductText } from '@/lib/public-product-copy';
 import type { Metadata } from 'next';
+import { cache } from 'react';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { getProductBySlug, getRelatedProducts, getCategories } from '@/lib/data-service';
@@ -16,7 +17,7 @@ interface ProductDetailPageProps {
   params: Promise<{ locale: string; slug: string }>;
 }
 
-async function localizedProduct(locale: string, slug: string) {
+const localizedProduct = cache(async (locale: string, slug: string) => {
   const raw = await getProductBySlug(slug);
   if (!raw) return null;
   const product = {
@@ -35,7 +36,7 @@ async function localizedProduct(locale: string, slug: string) {
     meta_description: summary, short_description: summary,
     description: t.has(`${slug}.description`) ? t(`${slug}.description`) : product.description,
   };
-}
+});
 
 export async function generateMetadata({ params }: ProductDetailPageProps): Promise<Metadata> {
   const { locale, slug } = await params;
@@ -94,7 +95,19 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
         </div>
       </div>
 
-      <ProductDetailClient product={product} relatedProducts={relatedProducts} />
+      <ProductDetailClient
+        product={{
+          id: product.id, slug: product.slug, name: product.name, brand: product.brand,
+          price: product.price, compare_at_price: product.compare_at_price,
+          stock_status: product.stock_status, inventory_quantity: product.inventory_quantity,
+          images: product.images, features: product.features,
+          short_description: product.short_description, description: product.description,
+          detail_content: structuredDetail,
+          specifications: structuredDetail.specifications.length ? null : product.specifications,
+        }}
+        commerce={commerceProfile}
+        relatedProducts={relatedProducts}
+      />
 
       <PricingRFQWrapper
         basePrice={Number(product.price)}

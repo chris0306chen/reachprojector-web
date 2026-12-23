@@ -76,11 +76,11 @@ export default async function HomePage() {
         THESIS: A global projector showroom with a clear retail and business split, refusing the generic centered electronics hero.
         OWN-WORLD: Deep slate viewing-room surfaces, warm projection orange, precise lines, and quiet white product plinths.
         STORY: Choose a route, see real product categories and applications, then shop or start a qualified business conversation.
-        FIRST VIEWPORT: Left-aligned value proposition and actions sit beside a full-height projection-room image with a compact route rail.
+        FIRST VIEWPORT: Left-aligned value proposition and actions sit beside a full-height projection-room image.
         FORM: Established-world refinement; asymmetric showroom composition with restrained motion.
         FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, and DESIGN.md
       */}
-      <main className="reach-home bg-white text-slate-950">
+      <div className="reach-home bg-white text-slate-950">
         <section className="relative isolate min-h-[calc(100dvh-5rem)] overflow-hidden bg-slate-950 text-white">
           <div className="absolute inset-0 lg:left-[46%]">
             <Image
@@ -95,8 +95,8 @@ export default async function HomePage() {
           </div>
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_12%_30%,rgba(249,115,22,0.12),transparent_34%)]" />
 
-          <div className="relative mx-auto grid min-h-[calc(100dvh-5rem)] max-w-7xl items-end gap-12 px-4 pb-10 pt-28 sm:px-6 lg:grid-cols-[minmax(0,0.95fr)_minmax(22rem,0.65fr)] lg:items-center lg:px-8 lg:py-16">
-            <div className="max-w-3xl">
+          <div className="relative mx-auto flex min-h-[calc(100dvh-5rem)] max-w-7xl items-end px-4 pb-10 pt-28 sm:px-6 lg:items-center lg:px-8 lg:py-16">
+            <div className="max-w-3xl lg:w-[57%]">
               <h1 className="max-w-[14ch] text-balance text-4xl font-bold leading-[1.02] tracking-[-0.035em] sm:text-5xl lg:text-7xl">
                 {t('hero.title1')} {t('hero.title2')} {t('hero.title3')}
               </h1>
@@ -118,29 +118,6 @@ export default async function HomePage() {
                   OEM Modules
                 </Link>
               </div>
-            </div>
-
-            <div className="grid gap-px overflow-hidden rounded-xl border border-white/15 bg-white/15 shadow-[0_24px_64px_rgba(0,0,0,0.28)] lg:self-end">
-              <Link
-                href={`/${locale}/products`}
-                className="group flex items-center justify-between bg-slate-950/85 px-5 py-4 transition hover:bg-slate-900 focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-orange-400"
-              >
-                <span>
-                  <span className="block text-sm font-semibold">{t('hero.browseProducts')}</span>
-                  <span className="mt-1 block text-xs text-slate-300">{t('categories.description')}</span>
-                </span>
-                <ArrowRight className="h-5 w-5 text-orange-400 transition-transform group-hover:translate-x-1" aria-hidden="true" />
-              </Link>
-              <Link
-                href={`/${locale}/oem-modules`}
-                className="group flex items-center justify-between bg-slate-950/85 px-5 py-4 transition hover:bg-slate-900 focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-orange-400"
-              >
-                <span>
-                  <span className="block text-sm font-semibold">OEM Modules</span>
-                  <span className="mt-1 block text-xs text-slate-300">For equipment manufacturers and product teams</span>
-                </span>
-                <ArrowRight className="h-5 w-5 text-orange-400 transition-transform group-hover:translate-x-1" aria-hidden="true" />
-              </Link>
             </div>
           </div>
         </section>
@@ -220,29 +197,6 @@ export default async function HomePage() {
           </div>
         </section>
 
-        <section className="border-y border-slate-200 bg-[#f7f7f5] py-20 lg:py-28">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-              <div className="max-w-3xl">
-                <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-orange-600">{t('guides.eyebrow')}</p>
-                <h2 className="text-balance text-3xl font-bold tracking-[-0.025em] text-slate-950 sm:text-4xl">{t('guides.title')}</h2>
-                <p className="mt-4 max-w-[65ch] text-base leading-7 text-slate-600">{t('guides.description')}</p>
-              </div>
-              <Link href={`/${locale}/guides`} className="inline-flex items-center gap-2 text-sm font-semibold text-orange-600 underline decoration-orange-200 underline-offset-8 transition hover:decoration-orange-600 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-500">
-                {t('guides.viewAll')}<ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-            </div>
-            <div className="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-              {buyingGuides.slice(0, 4).map((guide) => (
-                <Link key={guide.slug} href={`/${guideLocale(guide.slug, locale)}/guides/${guide.slug}`} className="group flex min-h-40 flex-col justify-between rounded-xl border border-slate-200 bg-white p-6 transition hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-500">
-                  <div className="flex items-center justify-between gap-3 text-[11px] font-bold uppercase tracking-wider"><span className="text-orange-700">{guide.audience}</span><span className="text-slate-400">{guide.readTime}</span></div>
-                  <h3 className="mt-8 text-xl font-semibold tracking-tight text-slate-950 transition-colors group-hover:text-orange-600">{guide.title}</h3>
-                </Link>
-              ))}
-            </div>
-          </div>
-        </section>
-
         <section className="border-b border-slate-200 bg-white py-20 lg:py-28">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="grid gap-12 lg:grid-cols-[0.7fr_1.3fr]">
@@ -292,7 +246,29 @@ export default async function HomePage() {
           </div>
         </section>
 
-      </main>
+        <section className="border-y border-slate-200 bg-[#f7f7f5] py-20 lg:py-28">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+              <div className="max-w-3xl">
+                <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-orange-600">{t('guides.eyebrow')}</p>
+                <h2 className="text-balance text-3xl font-bold tracking-[-0.025em] text-slate-950 sm:text-4xl">{t('guides.title')}</h2>
+                <p className="mt-4 max-w-[65ch] text-base leading-7 text-slate-600">{t('guides.description')}</p>
+              </div>
+              <Link href={`/${locale}/guides`} className="inline-flex items-center gap-2 text-sm font-semibold text-orange-600 underline decoration-orange-200 underline-offset-8 transition hover:decoration-orange-600 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-500">
+                {t('guides.viewAll')}<ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </div>
+            <div className="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+              {buyingGuides.slice(0, 4).map((guide) => (
+                <Link key={guide.slug} href={`/${guideLocale(guide.slug, locale)}/guides/${guide.slug}`} className="group flex min-h-40 flex-col justify-between rounded-xl border border-slate-200 bg-white p-6 transition hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-500">
+                  <div className="flex items-center justify-between gap-3 text-[11px] font-bold uppercase tracking-wider"><span className="text-orange-700">{guide.audience}</span><span className="text-slate-400">{guide.readTime}</span></div>
+                  <h3 className="mt-8 text-xl font-semibold tracking-tight text-slate-950 transition-colors group-hover:text-orange-600">{guide.title}</h3>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+      </div>
     </>
   );
 }

@@ -38,7 +38,7 @@ export default async function OemModulesPage({
   const ru = locale === 'ru'
   const customerReferencedPlatform = ru ? russianPlatform : englishPlatform
   return (
-    <main className="bg-slate-50 text-slate-900">
+    <div className="bg-slate-50 text-slate-900">
       <section className="bg-slate-950 text-white">
         <div className="mx-auto grid max-w-7xl gap-12 px-4 py-20 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:px-8 lg:py-28">
           <div>
@@ -93,6 +93,6 @@ export default async function OemModulesPage({
         <div><h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">{ru ? "Запросить подбор модуля" : "Request technical matching."}</h2><p className="mt-4 max-w-md text-base leading-7 text-slate-600">{ru ? "Опишите задачу, ограничения и план испытаний. Цену и характеристики уточним для вашего проекта." : "Tell us the application, target constraints and sample plan. Specifications and pricing are confirmed per project."}</p><div className="mt-8 rounded-xl bg-slate-950 p-6 text-sm leading-6 text-slate-300"><p className="font-semibold text-white">{ru ? "Не все параметры известны?" : "Not ready with every specification?"}</p><p className="mt-2">{ru ? "Укажите назначение устройства, рынок и количество образцов. Мы поможем уточнить остальные требования." : "Start with the product idea, target market and sample quantity. We will identify the missing questions."}</p></div></div>
         <OEMInquiryForm selectedModel={model} key={application} selectedApplication={inquiryApplications.get(application) ?? application} />
       </section>
-    </main>
+    </div>
   )
 }

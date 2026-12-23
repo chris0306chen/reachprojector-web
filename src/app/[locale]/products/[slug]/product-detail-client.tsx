@@ -7,24 +7,26 @@ import { useLocale, useTranslations, useMessages } from 'next-intl';
 import type { Product } from '@/storage/database/shared/schema';
 import { ProductCard } from '@/components/product-card';
 import { ProductDetailSections } from '@/components/product-detail-sections';
-import { getProductCommerceProfile } from '@/lib/product-commerce';
-import { cleanPublicProductText } from '@/lib/public-product-copy';
+import type { ProductCommerceProfile } from '@/lib/product-commerce';
+import { cleanPublicProductText, distinctProductDescription } from '@/lib/public-product-copy';
 import { ExternalFeedback } from '@/components/product/external-feedback';
 import { getExternalProductFeedback } from '@/lib/product-feedback';
 
 interface ProductDetailClientProps {
-  product: Product;
+  product: Pick<Product, 'id' | 'slug' | 'name' | 'brand' | 'price' | 'compare_at_price'
+    | 'stock_status' | 'inventory_quantity' | 'images' | 'features' | 'short_description'
+    | 'description' | 'detail_content' | 'specifications'>;
+  commerce: ProductCommerceProfile;
   relatedProducts: Product[];
 }
 
-export function ProductDetailClient({ product, relatedProducts }: ProductDetailClientProps) {
+export function ProductDetailClient({ product, commerce, relatedProducts }: ProductDetailClientProps) {
   const t = useTranslations('productDetail');
   const locale = useLocale();
   const [currentImage, setCurrentImage] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const images = product.images && product.images.length > 0 ? product.images : ['/images/placeholder-product.jpg'];
   const price = parseFloat(product.price);
-  const commerce = getProductCommerceProfile(product.import_data);
   const isQuoteOnly = commerce.saleMode === 'quote_only';
   const isAvailable = !isQuoteOnly && product.stock_status === 'in_stock' && product.inventory_quantity > 0;
   const hasRegionalDetails = Boolean(
@@ -81,9 +83,9 @@ export function ProductDetailClient({ product, relatedProducts }: ProductDetailC
 
         {/* Product Info */}
         <div>
-          <p className="text-sm font-medium text-orange-500 uppercase tracking-wider mb-2">
-            {product.brand}
-          </p>
+          {!displayName.toLowerCase().startsWith(product.brand.toLowerCase() + ' ') && (
+            <p className="text-sm font-medium text-orange-500 uppercase tracking-wider mb-2">{product.brand}</p>
+          )}
           <h1 className="text-2xl lg:text-3xl font-bold text-slate-900 mb-4">
             {displayName}
           </h1>
@@ -256,7 +258,7 @@ export function ProductDetailClient({ product, relatedProducts }: ProductDetailC
       <ProductDetailSections
         content={product.detail_content}
         legacySpecifications={product.specifications}
-        description={displayDescription}
+        description={distinctProductDescription(displayDescription, displayShortDesc)}
         locale={locale}
       />
 

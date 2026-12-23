@@ -1,4 +1,5 @@
 import { cache } from 'react';
+import { brandFilterLabel, brandFilterValues } from './catalog-brands';
 import { getSupabaseClient } from '@/storage/database/supabase-client';
 import type { Product, Category, Scene, Inquiry, InsertInquiry, Order } from '@/storage/database/shared/schema';
 
@@ -181,7 +182,8 @@ export async function getProducts(filters: ProductFilters = {}): Promise<Product
   }
 
   if (brand) {
-    query = query.eq('brand', brand);
+    const values = brandFilterValues(brand);
+    query = values.length > 1 ? query.in('brand', values) : query.eq('brand', brand);
   }
   if (minPrice !== undefined) {
     query = query.gte('price', minPrice.toString());
@@ -306,7 +308,7 @@ export async function getBrands(): Promise<string[]> {
       console.warn('[DataService] Failed to fetch brands:', error.message);
       return [];
     }
-    const brands = [...new Set(data.map((p: { brand: string }) => p.brand))];
+    const brands = [...new Set(data.map((p: { brand: string }) => brandFilterLabel(p.brand)))];
     return brands.sort();
   } catch (error) {
     console.error('[DataService] getBrands error:', error);

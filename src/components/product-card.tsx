@@ -56,9 +56,9 @@ export function ProductCard({ product, showDescription = true }: ProductCardProp
 
       {/* Content */}
       <div className="p-5">
-        <p className="mb-2 text-xs font-semibold text-slate-500">
-          {product.brand}
-        </p>
+        {showDescription && !displayName.toLowerCase().startsWith(product.brand.toLowerCase() + ' ') && (
+          <p className="mb-2 text-xs font-semibold text-slate-500">{product.brand}</p>
+        )}
         <h3 className="mb-2 line-clamp-2 min-h-10 text-sm font-semibold leading-5 text-slate-950 transition-colors group-hover:text-orange-600">
           {displayName}
         </h3>
@@ -66,7 +66,7 @@ export function ProductCard({ product, showDescription = true }: ProductCardProp
           <p className="mb-4 line-clamp-2 min-h-10 text-xs leading-5 text-slate-500">
             {displayShortDesc}
           </p>
-        ) : (
+        ) : showDescription && (
           <div className="mb-4 min-h-10" aria-hidden="true" />
         )}
         {decisionFacts.length > 0 && (
