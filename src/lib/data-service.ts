@@ -1,33 +1,50 @@
 import { cache } from 'react';
+import { unstable_cache } from 'next/cache';
 import { getSupabaseClient } from '@/storage/database/supabase-client';
 import type { Product, Category, Scene, Inquiry, InsertInquiry, Order } from '@/storage/database/shared/schema';
 
 const client = getSupabaseClient();
 
+// Public catalog reads are shared across all visitors and invalidate on admin writes
+// via revalidateTag('catalog'). Caching them in Next's Data Cache avoids repeating
+// Supabase round-trips and SSR work on every request (Active CPU optimization).
+const CATALOG_TAGS = ['catalog'];
+const CATALOG_REVALIDATE = 3600;
+
 // ============ Categories ============
 
-export async function getCategories(): Promise<Category[]> {
-  try {
-    const { data, error } = await client
-      .from('categories')
-      .select('id, name, slug, description, image_url, parent_id, sort_order')
-      .eq('is_active', true)
-      .order('sort_order', { ascending: true });
-    if (error) {
-      console.warn('[DataService] Failed to fetch categories:', error.message);
+export const getCategories = unstable_cache(
+  async (): Promise<Category[]> => {
+    try {
+      const { data, error } = await client
+        .from('categories')
+        .select('id, name, slug, description, image_url, parent_id, sort_order')
+        .eq('is_active', true)
+        .order('sort_order', { ascending: true });
+      if (error) {
+        console.warn('[DataService] Failed to fetch categories:', error.message);
+        return [];
+      }
+      return data as Category[];
+    } catch (error) {
+      console.error('[DataService] getCategories error:', error);
       return [];
     }
-    return data as Category[];
-  } catch (error) {
-    console.error('[DataService] getCategories error:', error);
-    return [];
-  }
-}
+  },
+  ['catalog:categories'],
+  { tags: CATALOG_TAGS, revalidate: CATALOG_REVALIDATE }
+);
+
+const getActiveProductCategoryIds = unstable_cache(
+  async () => client.from('products').select('category_id').eq('is_active', true),
+  ['catalog:active-product-category-ids'],
+  { tags: CATALOG_TAGS, revalidate: CATALOG_REVALIDATE }
+);
 
 export const getStorefrontCategories = cache(async () => {
   const [categories, { data, error }] = await Promise.all([
     getCategories(),
-    client.from('products').select('category_id').eq('is_active', true),
+    getActiveProductCategoryIds(),
   ]);
   if (error) {
     console.warn('[DataService] Failed to load active categories:', error.message);
@@ -38,41 +55,51 @@ export const getStorefrontCategories = cache(async () => {
   return categories.filter((c) => active.has(c.id) || parents.has(c.id));
 });
 
-export async function getScenes(): Promise<Scene[]> {
-  try {
-    const { data, error } = await client
-      .from('scenes')
-      .select('id, name, slug, group_name, description, image_url, sort_order')
-      .eq('is_active', true)
-      .order('sort_order', { ascending: true });
-    if (error) {
-      console.warn('[DataService] Failed to fetch scenes:', error.message);
+export const getScenes = unstable_cache(
+  async (): Promise<Scene[]> => {
+    try {
+      const { data, error } = await client
+        .from('scenes')
+        .select('id, name, slug, group_name, description, image_url, sort_order')
+        .eq('is_active', true)
+        .order('sort_order', { ascending: true });
+      if (error) {
+        console.warn('[DataService] Failed to fetch scenes:', error.message);
+        return [];
+      }
+      return data as Scene[];
+    } catch (error) {
+      console.error('[DataService] getScenes error:', error);
       return [];
     }
-    return data as Scene[];
-  } catch (error) {
-    console.error('[DataService] getScenes error:', error);
-    return [];
-  }
-}
+  },
+  ['catalog:scenes'],
+  { tags: CATALOG_TAGS, revalidate: CATALOG_REVALIDATE }
+);
 
-export async function getCategoryBySlug(slug: string): Promise<Category | null> {
-  try {
-    const { data, error } = await client
-      .from('categories')
-      .select('id, name, slug, description, image_url')
-      .eq('slug', slug)
-      .eq('is_active', true)
-      .maybeSingle();
-    if (error) {
-      console.warn('[DataService] Failed to fetch category:', error.message);
-      return null;
-    }
-    return data as Category | null;
-  } catch (error) {
-    console.error('[DataService] getCategoryBySlug error:', error);
-    return null;
-  }
+export function getCategoryBySlug(slug: string): Promise<Category | null> {
+  return unstable_cache(
+    async (): Promise<Category | null> => {
+      try {
+        const { data, error } = await client
+          .from('categories')
+          .select('id, name, slug, description, image_url')
+          .eq('slug', slug)
+          .eq('is_active', true)
+          .maybeSingle();
+        if (error) {
+          console.warn('[DataService] Failed to fetch category:', error.message);
+          return null;
+        }
+        return data as Category | null;
+      } catch (error) {
+        console.error('[DataService] getCategoryBySlug error:', error);
+        return null;
+      }
+    },
+    ['catalog:category-by-slug', slug],
+    { tags: CATALOG_TAGS, revalidate: CATALOG_REVALIDATE }
+  )();
 }
 
 // ============ Products ============
@@ -115,7 +142,19 @@ function normalizePublicProduct(product: Product): Product {
   };
 }
 
-export async function getProducts(filters: ProductFilters = {}): Promise<ProductListResult> {
+export function getProducts(filters: ProductFilters = {}): Promise<ProductListResult> {
+  // Free-text search produces unbounded cache keys; query those live instead.
+  if (filters.search) {
+    return fetchProducts(filters);
+  }
+  return unstable_cache(
+    () => fetchProducts(filters),
+    ['catalog:products', JSON.stringify(filters)],
+    { tags: CATALOG_TAGS, revalidate: CATALOG_REVALIDATE }
+  )();
+}
+
+async function fetchProducts(filters: ProductFilters = {}): Promise<ProductListResult> {
   const {
     categorySlug,
     sceneSlug,
@@ -243,7 +282,15 @@ export async function getProducts(filters: ProductFilters = {}): Promise<Product
   };
 }
 
-export async function getProductBySlug(slug: string): Promise<Product | null> {
+export function getProductBySlug(slug: string): Promise<Product | null> {
+  return unstable_cache(
+    () => fetchProductBySlug(slug),
+    ['catalog:product-by-slug', slug],
+    { tags: CATALOG_TAGS, revalidate: CATALOG_REVALIDATE }
+  )();
+}
+
+async function fetchProductBySlug(slug: string): Promise<Product | null> {
   try {
     const { data, error } = await client
       .from('products')
@@ -275,7 +322,15 @@ export async function getProductBySlug(slug: string): Promise<Product | null> {
   }
 }
 
-export async function getRelatedProducts(productId: string, categoryId: string, limit = 4): Promise<Product[]> {
+export function getRelatedProducts(productId: string, categoryId: string, limit = 4): Promise<Product[]> {
+  return unstable_cache(
+    () => fetchRelatedProducts(productId, categoryId, limit),
+    ['catalog:related-products', productId, categoryId, String(limit)],
+    { tags: CATALOG_TAGS, revalidate: CATALOG_REVALIDATE }
+  )();
+}
+
+async function fetchRelatedProducts(productId: string, categoryId: string, limit = 4): Promise<Product[]> {
   try {
     const { data, error } = await client
       .from('products')
@@ -295,24 +350,28 @@ export async function getRelatedProducts(productId: string, categoryId: string, 
   }
 }
 
-export async function getBrands(): Promise<string[]> {
-  try {
-    const { data, error } = await client
-      .from('products')
-      .select('brand')
-      .eq('is_active', true)
-      .order('brand');
-    if (error) {
-      console.warn('[DataService] Failed to fetch brands:', error.message);
+export const getBrands = unstable_cache(
+  async (): Promise<string[]> => {
+    try {
+      const { data, error } = await client
+        .from('products')
+        .select('brand')
+        .eq('is_active', true)
+        .order('brand');
+      if (error) {
+        console.warn('[DataService] Failed to fetch brands:', error.message);
+        return [];
+      }
+      const brands = [...new Set(data.map((p: { brand: string }) => p.brand))];
+      return brands.sort();
+    } catch (error) {
+      console.error('[DataService] getBrands error:', error);
       return [];
     }
-    const brands = [...new Set(data.map((p: { brand: string }) => p.brand))];
-    return brands.sort();
-  } catch (error) {
-    console.error('[DataService] getBrands error:', error);
-    return [];
-  }
-}
+  },
+  ['catalog:brands'],
+  { tags: CATALOG_TAGS, revalidate: CATALOG_REVALIDATE }
+);
 
 // ============ Inquiries ============
 

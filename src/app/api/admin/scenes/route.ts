@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidateTag } from "next/cache";
 import { getCurrentUser, hasPermission } from "@/lib/auth";
 import { getSupabaseClient } from "@/storage/database/supabase-client";
 
@@ -47,6 +48,7 @@ export async function POST(request: NextRequest) {
         const { error } = await supabase.from("scenes").update({ group_name: groupName, updated_at: new Date().toISOString() }).eq("slug", slug);
         if (error) throw error;
       }
+      revalidateTag("catalog", "max");
       return NextResponse.json({ success: true });
     }
     const name = typeof body.name === "string" ? body.name.trim() : "";
@@ -59,6 +61,7 @@ export async function POST(request: NextRequest) {
       sort_order: Number.isInteger(body.sort_order) ? body.sort_order : 100, is_active: true,
     }).select().single();
     if (error) throw error;
+    revalidateTag("catalog", "max");
     return NextResponse.json({ success: true, data }, { status: 201 });
   } catch (error) {
     console.error("Failed to create scene:", error);
@@ -82,6 +85,7 @@ export async function PATCH(request: NextRequest) {
     const supabase = await getSupabaseClient();
     const { data, error } = await supabase.from("scenes").update(update).eq("id", body.id).select().single();
     if (error) throw error;
+    revalidateTag("catalog", "max");
     return NextResponse.json({ success: true, data });
   } catch (error) {
     console.error("Failed to update scene:", error);
@@ -100,6 +104,7 @@ export async function DELETE(request: NextRequest) {
     if ((count || 0) > 0) return NextResponse.json({ error: "该场景仍有关联产品，请先移动产品或将场景停用" }, { status: 409 });
     const { error } = await supabase.from("scenes").delete().eq("id", id);
     if (error) throw error;
+    revalidateTag("catalog", "max");
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error("Failed to delete scene:", error);

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidateTag } from "next/cache";
 import { getCurrentUser, hasPermission } from "@/lib/auth";
 import { getSupabaseClient } from "@/storage/database/supabase-client";
 import {
@@ -302,6 +303,7 @@ export async function POST(request: NextRequest) {
       failure_count: 0,
       report: { product_ids: insertedIds, summary },
     });
+    revalidateTag("catalog", "max");
     return NextResponse.json({ success: true, imported: insertedIds.length, productIds: insertedIds });
   } catch (error) {
     console.error("Bulk product import failed:", error);
