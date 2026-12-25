@@ -23,7 +23,8 @@ async function main() {
     assert.equal((await db.query("SELECT to_regclass('public.products') AS name")).rows[0].name, null, 'Setup only supports a fresh disposable DB');
     await db.query("CREATE ROLE service_role; CREATE TABLE products (id uuid PRIMARY KEY, inventory_quantity integer NOT NULL, stock_status text NOT NULL, is_active boolean NOT NULL, updated_at timestamptz)");
     await db.query(fs.readFileSync('scripts/migration-payment-hardening.sql', 'utf8'));
-    await db.query('ALTER TABLE orders ADD COLUMN stripe_session_id text UNIQUE, ADD COLUMN stripe_payment_intent_id text, ADD COLUMN airwallex_intent_id text; ALTER TABLE orders ALTER COLUMN shipping_method TYPE text');
+    await db.query(fs.readFileSync('scripts/migration-stripe-checkout.sql', 'utf8'));
+    await db.query('ALTER TABLE orders ALTER COLUMN shipping_method TYPE text');
     await db.query(fs.readFileSync('scripts/migration-b2c-order-fulfillment.sql', 'utf8'));
     await db.query("INSERT INTO products VALUES ($1,10,'in_stock',true,now())", [productId]);
     console.log('Fresh local payment DB ready; original inventory RPC installed.');

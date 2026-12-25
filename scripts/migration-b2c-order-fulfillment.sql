@@ -6,6 +6,7 @@ ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS customer_phone VARCHAR(50);
 ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS shipping_address TEXT;
 ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS country VARCHAR(100);
 ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS inventory_restocked BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS airwallex_intent_id VARCHAR(255);
 
 CREATE INDEX IF NOT EXISTS orders_payer_email_lower_idx
   ON public.orders (lower(payer_email));
