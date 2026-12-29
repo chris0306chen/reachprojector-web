@@ -1,3 +1,4 @@
+import { revalidateTag } from 'next/cache';
 import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseClient } from "@/storage/database/supabase-client";
 import { normalizeShippingTemplate } from "@/lib/shipping-template";
@@ -19,6 +20,7 @@ export async function PUT(
       .single();
 
     if (error) throw error;
+    revalidateTag('shipping', { expire: 0 });
     return NextResponse.json({ success: true, data });
   } catch (error) {
     console.error("Failed to update shipping template:", error);
@@ -43,6 +45,7 @@ export async function DELETE(
       .update({ is_active: false, updated_at: new Date().toISOString() })
       .eq("id", id);
     if (error) throw error;
+    revalidateTag('shipping', { expire: 0 });
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error("Failed to delete shipping template:", error);

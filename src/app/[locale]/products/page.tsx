@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { catalogBrand } from '@/lib/catalog-brand';
 import { buildLocalizedAlternates, generateItemListSchema } from '@/lib/seo';
 import Link from 'next/link';
 import { getProducts, getStorefrontCategories, getBrands } from '@/lib/data-service';
@@ -83,6 +84,9 @@ export default async function ProductsPage({ params: routeParams, searchParams }
     permanentRedirect(`/${locale}/products?${new URLSearchParams({ ...params, category: 'projectors' })}`);
   }
   const page = Number(params.page || '1');
+  if (params.brand && catalogBrand(params.brand) !== params.brand) {
+    permanentRedirect(`/${locale}/products?${new URLSearchParams({ ...params, brand: catalogBrand(params.brand) })}`);
+  }
   if (!Number.isSafeInteger(page) || page < 1) notFound();
   const sortBy = (params.sort as 'newest' | 'price_asc' | 'price_desc' | 'name') || 'newest';
 
@@ -176,6 +180,8 @@ export default async function ProductsPage({ params: routeParams, searchParams }
           {brands.map((brand) => (
             <Link
               key={brand}
+              rel="nofollow"
+              prefetch={false}
               href={`/${locale}/products?brand=${encodeURIComponent(brand)}${params.category ? `&category=${params.category}` : ''}`}
               className={`block rounded-lg px-3 py-2 text-sm transition ${
                 params.brand === brand
@@ -201,6 +207,8 @@ export default async function ProductsPage({ params: routeParams, searchParams }
           ].map((range) => (
             <Link
               key={range.label}
+              rel="nofollow"
+              prefetch={false}
               href={`/${locale}/products?minPrice=${range.min}${range.max ? `&maxPrice=${range.max}` : ''}${params.category ? `&category=${params.category}` : ''}`}
               className="block rounded-lg px-3 py-2 text-sm text-slate-600 transition hover:bg-slate-100 hover:text-slate-950"
             >
@@ -266,6 +274,8 @@ export default async function ProductsPage({ params: routeParams, searchParams }
               currentSort={sortBy}
               currentCategory={params.category}
               currentBrand={params.brand}
+              minPrice={params.minPrice}
+              maxPrice={params.maxPrice}
               currentSearch={params.search}
             />
           </div>

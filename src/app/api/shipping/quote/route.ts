@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getActiveShippingCountries, getShippingQuote } from "@/lib/shipping";
+import { getShippingCoverage, getShippingQuote } from "@/lib/shipping";
 
 const manualQuote = (reason: string, status = 200) =>
   NextResponse.json({ mode: "manual_quote", reason }, { status });
@@ -28,7 +28,8 @@ export async function POST(request: NextRequest) {
 
 export async function GET() {
   try {
-    return NextResponse.json({ countries: await getActiveShippingCountries() });
+    const { countries, ending } = await getShippingCoverage();
+    return NextResponse.json({ countries }, { headers: { 'X-Coverage-Ending-7d': String(ending) } });
   } catch (error) {
     const code = typeof error === "object" && error && "code" in error ? String(error.code) : "";
     if (["42P01", "42703"].includes(code)) return NextResponse.json({ countries: [] });

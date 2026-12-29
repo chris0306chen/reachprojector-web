@@ -125,8 +125,8 @@ export async function POST(request: Request) {
       inquiry_type,
     });
 
-    // Send email notification (fire and forget - don't fail inquiry if email fails)
-    sendInquiryNotification({ name, email, company, message, subject, inquiry_type }, attachment)
+    // Finish delivery before the serverless request ends; the inquiry is already stored.
+    await sendInquiryNotification({ name, email, company, message, subject, inquiry_type }, attachment)
       .catch((err) => console.error('Email notification failed:', err));
 
     return NextResponse.json({ success: true, data: inquiry }, { status: 201 });

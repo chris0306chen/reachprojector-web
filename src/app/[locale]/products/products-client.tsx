@@ -14,6 +14,8 @@ interface ProductsClientProps {
   currentSort: string;
   currentCategory?: string;
   currentBrand?: string;
+  minPrice?: string;
+  maxPrice?: string;
   currentSearch?: string;
 }
 
@@ -25,6 +27,8 @@ export function ProductsClient({
   currentSort,
   currentCategory,
   currentBrand,
+  minPrice,
+  maxPrice,
   currentSearch,
 }: ProductsClientProps) {
   const locale = useLocale();
@@ -34,16 +38,18 @@ export function ProductsClient({
     const merged = {
       category: currentCategory,
       brand: currentBrand,
+      minPrice,
+      maxPrice,
       search: currentSearch,
       sort: currentSort,
       ...params,
     };
     Object.entries(merged).forEach(([key, value]) => {
-      if (value && value !== 'newest' || (key === 'sort' && value)) {
+      if (value && !(key === 'sort' && value === 'newest') && !(key === 'page' && value === '1')) {
         searchParams.set(key, value);
       }
     });
-    return `/${locale}/products?${searchParams.toString()}`;
+    return `/${locale}/products${searchParams.size ? '?' + searchParams.toString() : ''}`;
   };
 
   return (

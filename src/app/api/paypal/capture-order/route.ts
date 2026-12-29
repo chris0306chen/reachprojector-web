@@ -2,7 +2,7 @@ import { shippingMethodLabel } from "@/lib/shipping-label";
 import { NextRequest, NextResponse } from 'next/server';
 import { createPaidOrder, getOrderByPayPalId } from '@/lib/data-service';
 import { getCheckoutItem } from '@/lib/checkout';
-import { sendOrderConfirmation } from '@/lib/order-email';
+import { alertPaymentIssue, sendOrderConfirmation } from '@/lib/order-email';
 import { getShippingQuote } from '@/lib/shipping';
 import { formatShippingAddress } from '@/lib/order-address';
 
@@ -35,6 +35,7 @@ async function getAccessToken(): Promise<string> {
 }
 
 export async function POST(request: NextRequest) {
+  let capturedOrderId: string | undefined;
   try {
     const body = await request.json();
     const { orderId, productId, quantity = 1 } = body;
@@ -133,6 +134,7 @@ export async function POST(request: NextRequest) {
     }
 
     const captureData = await captureResponse.json();
+    if (captureData.status === 'COMPLETED') capturedOrderId = String(approvedOrder.id || orderId);
 
     const purchaseUnit = captureData.purchase_units?.[0];
     const captured = purchaseUnit?.payments?.captures?.[0]?.amount;
@@ -142,6 +144,7 @@ export async function POST(request: NextRequest) {
       captured?.currency_code !== item.currency ||
       captured?.value !== expectedTotal
     ) {
+      if (capturedOrderId) await alertPaymentIssue('paypal', capturedOrderId, 'Captured payment mismatch');
       return NextResponse.json({ error: 'Captured payment does not match the order' }, { status: 409 });
     }
 
@@ -166,6 +169,7 @@ export async function POST(request: NextRequest) {
     });
 
     if (!shippingAddress) {
+      if (capturedOrderId) await alertPaymentIssue('paypal', capturedOrderId, 'Delivery address missing');
       return NextResponse.json({ error: 'PayPal did not return a delivery address' }, { status: 409 });
     }
 
@@ -200,8 +204,9 @@ export async function POST(request: NextRequest) {
       orderRecord = concurrentOrder;
     }
 
+    capturedOrderId = undefined;
     if (orderWasCreated) {
-      sendOrderConfirmation({
+      await sendOrderConfirmation({
         orderId: orderRecord.order_id,
         productName: item.name,
         quantity: item.quantity,
@@ -211,7 +216,7 @@ export async function POST(request: NextRequest) {
         paymentMethod: 'paypal',
         shippingMethod: shippingMethodLabel(shipping),
         shippingAddress,
-      }).catch((emailError) => console.error('PayPal confirmation email failed:', emailError));
+      }).catch(() => alertPaymentIssue('paypal', String(orderId), 'Order saved but confirmation failed'));
     }
 
     return NextResponse.json({
@@ -224,6 +229,7 @@ export async function POST(request: NextRequest) {
       },
     });
   } catch (error) {
+    if (capturedOrderId) await alertPaymentIssue('paypal', capturedOrderId, 'Captured payment not confirmed in orders');
     console.error('Capture order error:', error);
     const message = error instanceof Error ? error.message : 'Failed to capture order';
     if (message === 'PAYPAL_NOT_CONFIGURED') {

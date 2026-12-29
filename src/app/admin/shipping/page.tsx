@@ -1,6 +1,7 @@
 "use client";
 
 import { INCLUDED_SHIPPING_LABEL, INCLUDED_TAX_LABEL } from "@/lib/shipping-label";
+import { shippingExpiry } from "@/lib/shipping-expiry";
 import { useCallback, useEffect, useState } from "react";
 import { AlertCircle, Edit2, Plus, Truck } from "lucide-react";
 
@@ -121,6 +122,7 @@ export default function AdminShippingPage() {
   };
 
   if (loading) return <div className="py-20 text-center text-slate-500">正在加载...</div>;
+  const expiry = shippingExpiry(templates);
 
   return (
     <div className="space-y-6">
@@ -139,6 +141,12 @@ export default function AdminShippingPage() {
         </button>
       </div>
 
+      {expiry.count > 0 && (
+        <div role="alert" className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-amber-950">
+          未来 14 天有 {expiry.count} 条自动费率到期，最早有效至 {expiry.first}（UTC）。请核实续期报价。
+          {expiry.atRisk.length > 0 && <p>可能中断自动结账的目的地（含包邮商品）：{expiry.atRisk.join("、")}</p>}
+        </div>
+      )}
       {error && (
         <div className="flex items-center gap-2 rounded-lg bg-red-50 p-4 text-red-600">
           <AlertCircle className="h-5 w-5" /> {error}

@@ -1,5 +1,23 @@
 import { sendEmail } from '@/lib/email';
 
+const businessEmail = 'info@reachtronics.com';
+
+// Only call after provider authentication. No address, customer or checkout token in alerts.
+export async function alertPaymentIssue(provider: 'stripe' | 'paypal', reference: string, reason: string) {
+  const ref = reference.replace(/[^a-zA-Z0-9_-]/g, '').slice(-48);
+  console.error('Payment requires review:', provider, ref, reason);
+  try {
+    await sendEmail({
+      to: businessEmail,
+      idempotencyKey: `payment-review/${provider}/${ref}/${reason}`,
+      subject: `[REACH] ${provider} payment needs review: ${ref}`,
+      html: `<p>${escapeHtml(reason)} — ${provider} reference: ${ref}</p><p>Compare the payment dashboard with the website orders before fulfillment. Do not charge the buyer again.</p>`,
+    });
+  } catch {
+    console.error('Payment review email failed:', provider, ref);
+  }
+}
+
 interface OrderConfirmationInput {
   orderId: string;
   productName: string;
@@ -26,7 +44,6 @@ function validEmail(value: string | null): value is string {
 }
 
 export async function sendOrderConfirmation(input: OrderConfirmationInput): Promise<void> {
-  const businessEmail = 'info@reachtronics.com';
   const customerEmail = validEmail(input.customerEmail) ? input.customerEmail : null;
   const recipient = customerEmail || businessEmail;
   const method = input.paymentMethod === 'stripe' ? 'Card (Stripe)' : 'PayPal';
@@ -37,6 +54,7 @@ export async function sendOrderConfirmation(input: OrderConfirmationInput): Prom
 
   await sendEmail({
     to: recipient,
+    idempotencyKey: `order-confirmation/${input.orderId}`,
     bcc: customerEmail ? businessEmail : undefined,
     replyTo: businessEmail,
     subject: `REACH PROJECTOR order confirmation ${input.orderId}`,

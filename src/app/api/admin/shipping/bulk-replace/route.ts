@@ -1,3 +1,4 @@
+import { revalidateTag } from 'next/cache';
 import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseClient } from "@/storage/database/supabase-client";
 import { normalizeShippingTemplate } from "@/lib/shipping-template";
@@ -75,6 +76,7 @@ export async function POST(request: NextRequest) {
       .update({ is_active: true, updated_at: new Date().toISOString() })
       .in("id", insertedIds);
     if (activateError) throw activateError;
+    revalidateTag('shipping', { expire: 0 });
 
     return NextResponse.json({
       success: true,

@@ -23,6 +23,7 @@ async function update(body: Record<string, unknown>, stored: Record<string, unkn
     compilerOptions: { module: ts.ModuleKind.CommonJS },
   }).outputText, { exports, console, require(name: string) {
     if (name === 'next/server') return { NextResponse: { json: Response.json } };
+    if (name === 'next/cache') return { revalidateTag: (tag: string) => assert.equal(tag, 'catalog') };
     if (name === '@/storage/database/supabase-client') return { getSupabaseClient: () => client };
     if (name === '@/lib/auth') return { getCurrentUser: async () => ({}), hasPermission: () => true };
     if (name === '@/lib/product-detail') return {};
