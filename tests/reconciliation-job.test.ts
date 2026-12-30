@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import ts from 'typescript';
+import { orderRecipients } from '../src/lib/order-email';
 
 test('job only runs for the designated workflow; errors and missing orders never report success', async () => {
   const claims = {
@@ -15,6 +16,7 @@ test('job only runs for the designated workflow; errors and missing orders never
   let matches: string[] | undefined = [];
   const mail: string[] = [];
   const imports: Record<string, unknown> = {
+    '@/lib/order-email': { orderRecipients },
     jose: { createRemoteJWKSet: () => ({}), jwtVerify: async () => ({ payload: claims }) },
     '@/lib/reconcile-orders': { reconcileOrders: async () => {
       checks++;

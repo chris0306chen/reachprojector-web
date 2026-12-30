@@ -1,6 +1,7 @@
 import { createRemoteJWKSet, jwtVerify } from 'jose';
 import { reconcileOrders } from '@/lib/reconcile-orders';
 import { sendEmail } from '@/lib/email';
+import { orderRecipients } from '@/lib/order-email';
 
 const issuer = 'https://token.actions.githubusercontent.com';
 const keys = createRemoteJWKSet(new URL(issuer + '/.well-known/jwks'));
@@ -33,7 +34,7 @@ export async function POST(request: Request) {
   try {
     const reason = missing ? 'Paid Stripe checkout missing from orders' : 'Stripe reconciliation unavailable';
     await sendEmail({
-      to: 'info@reachtronics.com',
+      ...orderRecipients(),
       subject: '[REACH] ' + reason,
       idempotencyKey: 'reconciliation/' + new Date().toISOString().slice(0, 10) + '/' + (missing?.length ?? 'offline'),
       html: `<p>${reason}. Check the last seven days in Stripe and <a href="https://www.reachprojector.com/admin/orders">website orders</a>. Verify before shipping. Do not charge again.</p>`,
