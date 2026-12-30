@@ -130,7 +130,7 @@ export interface ProductListResult {
 }
 
 function normalizePublicProduct(product: Product): Product {
-  product = { ...product, brand: catalogBrand(product.brand) };
+  product = { ...product, brand: catalogBrand(product.brand, product.slug) };
   if (product.slug === 'vidda-m2-pro-projector' && product.name === 'VIDDA M2 PRO highlighted Projector') {
     const name = 'VIDDA M2 Pro High Brightness Edition';
     return { ...product, name, seo_title: name + ' | REACH PROJECTOR' };
@@ -226,7 +226,16 @@ async function fetchProducts(filters: ProductFilters = {}): Promise<ProductListR
   }
 
   if (brand) {
-    query = query.in('brand', brandVariants(brand));
+    // Match the catalog label before counting and paging, including legacy Hisense records.
+    const label = catalogBrand(brand);
+    if (label === 'VIDDA') {
+      const variants = brandVariants('VIDDA').map(value => `"${value}"`).join(',');
+      query = query.or(`brand.in.(${variants}),and(brand.eq.Hisense,slug.ilike.*vidda*)`);
+    } else if (label === 'Hisense') {
+      query = query.eq('brand', 'Hisense').not('slug', 'ilike', '%vidda%');
+    } else {
+      query = query.in('brand', brandVariants(brand));
+    }
   }
   if (minPrice !== undefined) {
     query = query.gte('price', minPrice.toString());
@@ -370,14 +379,14 @@ export const getBrands = unstable_cache(
     try {
       const { data, error } = await client
         .from('products')
-        .select('brand')
+        .select('brand,slug')
         .eq('is_active', true)
         .order('brand');
       if (error) {
         console.warn('[DataService] Failed to fetch brands:', error.message);
         return [];
       }
-      const brands = [...new Set(data.map((p: { brand: string }) => catalogBrand(p.brand)))];
+      const brands = [...new Set(data.map((p: { brand: string; slug: string }) => catalogBrand(p.brand, p.slug)))];
       return brands.sort();
     } catch (error) {
       console.error('[DataService] getBrands error:', error);

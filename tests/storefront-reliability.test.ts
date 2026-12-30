@@ -20,6 +20,8 @@ test('only real offers advertise calculated shipping; no manufactured reviews or
 test('brand consolidation keeps VIDDA separate from Hisense and preserves old spellings', () => {
   assert.equal(catalogBrand('Hisense / VIDDA'), 'VIDDA');
   assert.equal(catalogBrand('Hisense'), 'Hisense');
+  assert.equal(catalogBrand('Hisense', 'hisense-vidda-c5-master-4k-laser-projector'), 'VIDDA');
+  assert.equal(catalogBrand('Hisense', 'hisense-px4-pro-4k-triple-laser-ust-projector'), 'Hisense');
   assert.ok(brandVariants('VIDDA').includes('HISENSE VIDDA'));
   assert.deepEqual(brandVariants('AWOL Vision'), ['AWOL', 'AWOL Vision']);
 });
