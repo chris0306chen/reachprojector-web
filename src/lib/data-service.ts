@@ -155,7 +155,7 @@ export function getProducts(filters: ProductFilters = {}): Promise<ProductListRe
   }
   return unstable_cache(
     () => fetchProducts(filters),
-    ['catalog:products', JSON.stringify(filters)],
+    ['catalog:products:v2', JSON.stringify(filters)],
     { tags: CATALOG_TAGS, revalidate: CATALOG_REVALIDATE }
   )();
 }
@@ -309,7 +309,7 @@ function publicCard(row: Partial<Product> & { sale_mode: unknown; profile_mode: 
 export function getProductBySlug(slug: string): Promise<Product | null> {
   return unstable_cache(
     () => fetchProductBySlug(slug),
-    ['catalog:product-by-slug', slug],
+    ['catalog:product-by-slug:v2', slug],
     { tags: CATALOG_TAGS, revalidate: CATALOG_REVALIDATE }
   )();
 }
@@ -349,7 +349,7 @@ async function fetchProductBySlug(slug: string): Promise<Product | null> {
 export function getRelatedProducts(productId: string, categoryId: string, limit = 4): Promise<Product[]> {
   return unstable_cache(
     () => fetchRelatedProducts(productId, categoryId, limit),
-    ['catalog:related-products', productId, categoryId, String(limit)],
+    ['catalog:related-products:v2', productId, categoryId, String(limit)],
     { tags: CATALOG_TAGS, revalidate: CATALOG_REVALIDATE }
   )();
 }
@@ -393,7 +393,7 @@ export const getBrands = unstable_cache(
       return [];
     }
   },
-  ['catalog:brands'],
+  ['catalog:brands:v2'],
   { tags: CATALOG_TAGS, revalidate: CATALOG_REVALIDATE }
 );
 
