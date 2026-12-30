@@ -1,3 +1,4 @@
+import { revalidateTag } from 'next/cache';
 import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseClient } from "@/storage/database/supabase-client";
 import { normalizeShippingTemplate } from "@/lib/shipping-template";
@@ -29,6 +30,7 @@ export async function POST(request: NextRequest) {
       .single();
 
     if (error) throw error;
+    revalidateTag('shipping', { expire: 0 });
     return NextResponse.json({ success: true, data }, { status: 201 });
   } catch (error) {
     console.error("Failed to create shipping template:", error);

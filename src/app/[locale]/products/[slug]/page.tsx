@@ -8,6 +8,7 @@ import PricingRFQWrapper from '@/components/b2b/PricingRFQWrapper';
 import { buildLocalizedAlternates, generateProductSchema, generateBreadcrumbSchema, generateFAQSchema } from '@/lib/seo';
 import { normalizeProductDetail } from '@/lib/product-detail';
 import { getProductCommerceProfile } from '@/lib/product-commerce';
+import { productShippingRates } from '@/lib/product-shipping-schema';
 import { getTranslations } from 'next-intl/server';
 
 export const dynamic = 'force-dynamic';
@@ -21,6 +22,7 @@ async function localizedProduct(locale: string, slug: string) {
   if (!raw) return null;
   const product = {
     ...raw,
+    ...(getProductCommerceProfile(raw.import_data).saleMode === 'quote_only' ? { price: '0', compare_at_price: null } : {}),
     description: cleanPublicProductText(raw.description),
     short_description: cleanPublicProductText(raw.short_description),
     meta_description: cleanPublicProductText(raw.meta_description),
@@ -70,6 +72,7 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
   const verifiedFaq = Array.isArray(geoContent?.faq) ? geoContent.faq : [];
   const commerceProfile = getProductCommerceProfile(product.import_data);
   const hasRetailOffer = commerceProfile.saleMode !== 'quote_only' && Number(product.price) > 0;
+  const shippingRates = hasRetailOffer ? await productShippingRates(product) : [];
 
   return (
     <div className="bg-white min-h-screen">
@@ -94,7 +97,18 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
         </div>
       </div>
 
-      <ProductDetailClient product={product} relatedProducts={relatedProducts} />
+      <ProductDetailClient
+        product={{ ...product, import_data: { commerce_profile: {
+          sale_mode: commerceProfile.saleMode,
+          market_version: commerceProfile.marketVersion,
+          system_language: commerceProfile.systemLanguage,
+          streaming_setup: commerceProfile.streamingSetup,
+          plug_and_voltage: commerceProfile.plugAndVoltage,
+          warranty: commerceProfile.warranty,
+          duties: commerceProfile.duties,
+        } } }}
+        relatedProducts={relatedProducts}
+      />
 
       <PricingRFQWrapper
         basePrice={Number(product.price)}
@@ -123,6 +137,7 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
               : 'out_of_stock',
             locale,
             includeOffer: hasRetailOffer,
+            shippingRates,
             additionalProperties: structuredDetail.specifications.map((item) => ({
               name: item.name,
               value: item.value,

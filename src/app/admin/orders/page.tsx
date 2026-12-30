@@ -32,6 +32,7 @@ interface Order {
 
 export default function AdminOrdersPage() {
   const [orders, setOrders] = useState<Order[]>([]);
+  const [reconciliation, setReconciliation] = useState("正在核对近 7 天创建的 Stripe 结账记录…");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
@@ -44,6 +45,15 @@ export default function AdminOrdersPage() {
 
   useEffect(() => {
     fetchOrders();
+    fetch("/api/admin/orders/reconciliation", { cache: "no-store" })
+      .then(async res => {
+        if (!res.ok) throw new Error();
+        const { missing } = await res.json();
+        setReconciliation(missing.length
+          ? `近 7 天创建的 Stripe 结账中，${missing.length} 笔已付款但暂未查到订单（会话尾号：${missing.join("、")}）。请刷新核实，勿重复扣款或直接发货。`
+          : "");
+      })
+      .catch(() => setReconciliation("Stripe 对账暂不可用，请在 Stripe 后台核对收款，勿将查询失败视为无漏单。"));
   }, []);
 
   const fetchOrders = async () => {
@@ -163,6 +173,9 @@ export default function AdminOrdersPage() {
         </div>
       </div>
 
+      {reconciliation && (
+        <p role="status" className="rounded-lg bg-amber-50 p-4 text-amber-900">{reconciliation}</p>
+      )}
       {error && (
         <div className="rounded-lg bg-red-50 p-4 text-red-600 flex items-center gap-2">
           <AlertCircle className="w-5 h-5 flex-shrink-0" />

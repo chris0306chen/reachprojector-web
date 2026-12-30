@@ -27,7 +27,7 @@ before(async () => {
       if (name === "next/server") return { NextResponse: { json: Response.json } };
       if (name === "@/lib/shipping-label") return labels;
       if (name === "@/lib/order-address") return address;
-      if (name === "@/lib/order-email") return { sendOrderConfirmation: async () => { notifications++; } };
+      if (name === "@/lib/order-email") return { sendOrderConfirmation: async () => { notifications++; }, alertPaymentIssue: async () => {} };
       if (name === "@/lib/checkout") return { getCheckoutItem: async () => ({ id: "synthetic-product", name: "Synthetic projector", quantity: 2, total: "200.00", currency: "USD" }) };
       if (name === "@/lib/shipping") return { getShippingQuote: async () => ({ mode: "automatic", shippingCost: 0, currency: "USD", method: "air", tradeTerms: "SHIPPING_INCLUDED" }) };
       if (name === "@/lib/data-service") return {

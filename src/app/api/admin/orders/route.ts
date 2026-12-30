@@ -87,7 +87,7 @@ export async function PUT(request: NextRequest) {
     if (!data) return NextResponse.json({ error: "订单已变更，请刷新后重试" }, { status: 409 });
 
     if (trackingNumber && trackingNumber !== currentOrder.tracking_number) {
-      sendShippingNotification({
+      await sendShippingNotification({
         orderId: data.order_id,
         productName: data.product_name,
         customerEmail: data.payer_email || data.customer_email,
