@@ -92,12 +92,6 @@ function getCategoryLabel(category: Category, categories: Category[]) {
   return names.join(" › ");
 }
 
-interface Scene {
-  id: string;
-  name: string;
-  group_name: string;
-}
-
 function getSeoGeoStatus(product: Pick<Product,
   "seo_title" | "meta_description" | "short_description" | "features" | "detail_content" | "specifications"
 >) {
@@ -817,8 +811,6 @@ function ProductEditModal({
   onSuccess: () => void;
 }) {
   const [categories, setCategories] = useState<Category[]>([]);
-  const [scenes, setScenes] = useState<Scene[]>([]);
-  const [sceneIds, setSceneIds] = useState<string[]>(product.scene_ids || []);
   const [form, setForm] = useState({
     name: product.name || "",
     sku: product.sku || "",
@@ -937,14 +929,9 @@ function ProductEditModal({
   };
 
   useEffect(() => {
-    Promise.all([
-      fetch("/api/admin/categories").then((response) => response.json()),
-      fetch("/api/admin/scenes").then((response) => response.json()),
-    ]).then(([categoryRows, sceneRows]) => {
+    fetch("/api/admin/categories").then((response) => response.json()).then((categoryRows) => {
       if (Array.isArray(categoryRows)) setCategories(categoryRows);
-      if (Array.isArray(sceneRows)) setScenes(sceneRows);
-      else if (Array.isArray(sceneRows?.scenes)) setScenes(sceneRows.scenes.filter((scene: Scene & { is_active?: boolean }) => scene.is_active !== false));
-    }).catch(() => setError("加载分类与场景失败"));
+    }).catch(() => setError("加载分类失败"));
   }, []);
 
   const handleSubmit = async () => {
@@ -1023,7 +1010,6 @@ function ProductEditModal({
           features: form.features.map((item) => item.trim()).filter(Boolean).slice(0, 8),
           sale_price: form.sale_price || null,
           detail_content: detailContentForSave,
-          scene_ids: sceneIds,
           ...optionalFields,
           ...(JSON.stringify(attachments) !== JSON.stringify(product.attachments || [])
             ? { attachments }
@@ -1532,8 +1518,8 @@ function ProductEditModal({
           </div>
           <section className="rounded-xl border border-slate-200 p-4 space-y-4">
             <div>
-              <h3 className="font-semibold text-slate-900">产品分类与应用场景</h3>
-              <p className="text-xs text-slate-500">每个产品选择一个主分类，并可同时选择多个应用场景。</p>
+              <h3 className="font-semibold text-slate-900">产品分类</h3>
+              <p className="text-xs text-slate-500">每个产品选择一个主分类，方便客户按产品类型浏览。</p>
             </div>
             <label className="block text-sm text-slate-700">
               <span className="mb-1 block font-medium">主分类 <span className="text-red-500">*</span></span>
@@ -1550,27 +1536,6 @@ function ProductEditModal({
                 ))}
               </select>
             </label>
-            <div>
-              <span className="mb-2 block text-sm font-medium text-slate-700">适用场景（可多选）</span>
-              <div className="grid gap-2 sm:grid-cols-2">
-                {scenes.map((scene) => (
-                  <label key={scene.id} className="flex items-start gap-2 rounded-lg border border-slate-200 p-3 text-sm">
-                    <input
-                      type="checkbox"
-                      checked={sceneIds.includes(scene.id)}
-                      onChange={(event) => setSceneIds(event.target.checked
-                        ? [...sceneIds, scene.id]
-                        : sceneIds.filter((id) => id !== scene.id))}
-                      className="mt-0.5"
-                    />
-                    <span>
-                      <span className="block font-medium text-slate-800">{scene.name}</span>
-                      <span className="text-xs text-slate-400">{scene.group_name}</span>
-                    </span>
-                  </label>
-                ))}
-              </div>
-            </div>
           </section>
           <ProductDetailEditor
             value={detailContent}

@@ -1,63 +1,106 @@
+import { cache } from 'react';
+import { catalogBrand, brandVariants } from '@/lib/catalog-brand';
+import { unstable_cache } from 'next/cache';
 import { getSupabaseClient } from '@/storage/database/supabase-client';
 import type { Product, Category, Scene, Inquiry, InsertInquiry, Order } from '@/storage/database/shared/schema';
 
 const client = getSupabaseClient();
 
+// Public catalog reads are shared across all visitors and invalidate on admin writes
+// via revalidateTag('catalog'). Caching them in Next's Data Cache avoids repeating
+// Supabase round-trips and SSR work on every request (Active CPU optimization).
+const CATALOG_TAGS = ['catalog'];
+const CATALOG_REVALIDATE = 3600;
+
 // ============ Categories ============
 
-export async function getCategories(): Promise<Category[]> {
-  try {
-    const { data, error } = await client
-      .from('categories')
-      .select('id, name, slug, description, image_url, parent_id, sort_order')
-      .eq('is_active', true)
-      .order('sort_order', { ascending: true });
-    if (error) {
-      console.warn('[DataService] Failed to fetch categories:', error.message);
+export const getCategories = unstable_cache(
+  async (): Promise<Category[]> => {
+    try {
+      const { data, error } = await client
+        .from('categories')
+        .select('id, name, slug, description, image_url, parent_id, sort_order')
+        .eq('is_active', true)
+        .order('sort_order', { ascending: true });
+      if (error) {
+        console.warn('[DataService] Failed to fetch categories:', error.message);
+        return [];
+      }
+      return data as Category[];
+    } catch (error) {
+      console.error('[DataService] getCategories error:', error);
       return [];
     }
-    return data as Category[];
-  } catch (error) {
-    console.error('[DataService] getCategories error:', error);
+  },
+  ['catalog:categories'],
+  { tags: CATALOG_TAGS, revalidate: CATALOG_REVALIDATE }
+);
+
+const getActiveProductCategoryIds = unstable_cache(
+  async () => client.from('products').select('category_id').eq('is_active', true),
+  ['catalog:active-product-category-ids'],
+  { tags: CATALOG_TAGS, revalidate: CATALOG_REVALIDATE }
+);
+
+export const getStorefrontCategories = cache(async () => {
+  const [categories, { data, error }] = await Promise.all([
+    getCategories(),
+    getActiveProductCategoryIds(),
+  ]);
+  if (error) {
+    console.warn('[DataService] Failed to load active categories:', error.message);
     return [];
   }
-}
+  const active = new Set(data.map((item) => item.category_id));
+  const parents = new Set(categories.filter((c) => active.has(c.id)).map((c) => c.parent_id));
+  return categories.filter((c) => active.has(c.id) || parents.has(c.id));
+});
 
-export async function getScenes(): Promise<Scene[]> {
-  try {
-    const { data, error } = await client
-      .from('scenes')
-      .select('id, name, slug, group_name, description, image_url, sort_order')
-      .eq('is_active', true)
-      .order('sort_order', { ascending: true });
-    if (error) {
-      console.warn('[DataService] Failed to fetch scenes:', error.message);
+export const getScenes = unstable_cache(
+  async (): Promise<Scene[]> => {
+    try {
+      const { data, error } = await client
+        .from('scenes')
+        .select('id, name, slug, group_name, description, image_url, sort_order')
+        .eq('is_active', true)
+        .order('sort_order', { ascending: true });
+      if (error) {
+        console.warn('[DataService] Failed to fetch scenes:', error.message);
+        return [];
+      }
+      return data as Scene[];
+    } catch (error) {
+      console.error('[DataService] getScenes error:', error);
       return [];
     }
-    return data as Scene[];
-  } catch (error) {
-    console.error('[DataService] getScenes error:', error);
-    return [];
-  }
-}
+  },
+  ['catalog:scenes'],
+  { tags: CATALOG_TAGS, revalidate: CATALOG_REVALIDATE }
+);
 
-export async function getCategoryBySlug(slug: string): Promise<Category | null> {
-  try {
-    const { data, error } = await client
-      .from('categories')
-      .select('id, name, slug, description, image_url')
-      .eq('slug', slug)
-      .eq('is_active', true)
-      .maybeSingle();
-    if (error) {
-      console.warn('[DataService] Failed to fetch category:', error.message);
-      return null;
-    }
-    return data as Category | null;
-  } catch (error) {
-    console.error('[DataService] getCategoryBySlug error:', error);
-    return null;
-  }
+export function getCategoryBySlug(slug: string): Promise<Category | null> {
+  return unstable_cache(
+    async (): Promise<Category | null> => {
+      try {
+        const { data, error } = await client
+          .from('categories')
+          .select('id, name, slug, description, image_url')
+          .eq('slug', slug)
+          .eq('is_active', true)
+          .maybeSingle();
+        if (error) {
+          console.warn('[DataService] Failed to fetch category:', error.message);
+          return null;
+        }
+        return data as Category | null;
+      } catch (error) {
+        console.error('[DataService] getCategoryBySlug error:', error);
+        return null;
+      }
+    },
+    ['catalog:category-by-slug', slug],
+    { tags: CATALOG_TAGS, revalidate: CATALOG_REVALIDATE }
+  )();
 }
 
 // ============ Products ============
@@ -73,7 +116,7 @@ export interface ProductFilters {
   isBestseller?: boolean;
   isNewArrival?: boolean;
   isFeatured?: boolean;
-  sortBy?: 'newest' | 'price_asc' | 'price_desc' | 'name';
+  sortBy?: 'newest' | 'price_asc' | 'price_desc' | 'name' | 'featured';
   page?: number;
   pageSize?: number;
 }
@@ -86,7 +129,38 @@ export interface ProductListResult {
   totalPages: number;
 }
 
-export async function getProducts(filters: ProductFilters = {}): Promise<ProductListResult> {
+function normalizePublicProduct(product: Product): Product {
+  product = { ...product, brand: catalogBrand(product.brand, product.slug) };
+  if (product.slug === 'vidda-m2-pro-projector' && product.name === 'VIDDA M2 PRO highlighted Projector') {
+    const name = 'VIDDA M2 Pro High Brightness Edition';
+    return { ...product, name, seo_title: name + ' | REACH PROJECTOR' };
+  }
+  if (product.slug !== 'awol-valerion-streammaster-plus-2-4k-rgb-triple-laser-projector') return product;
+  const name = 'AWOL VisionMaster Plus2';
+  const rename = (value: string | null) =>
+    value?.replace(/(?:AWOL\s+)?Valerion StreamMaster Plus\s*2\b/gi, name) ?? null;
+  return {
+    ...product, name, brand: 'AWOL Vision',
+    seo_title: name,
+    meta_description: rename(product.meta_description),
+    short_description: rename(product.short_description),
+    description: rename(product.description),
+  };
+}
+
+export function getProducts(filters: ProductFilters = {}): Promise<ProductListResult> {
+  // Free-text search produces unbounded cache keys; query those live instead.
+  if (filters.search) {
+    return fetchProducts(filters);
+  }
+  return unstable_cache(
+    () => fetchProducts(filters),
+    ['catalog:products:v2', JSON.stringify(filters)],
+    { tags: CATALOG_TAGS, revalidate: CATALOG_REVALIDATE }
+  )();
+}
+
+async function fetchProducts(filters: ProductFilters = {}): Promise<ProductListResult> {
   const {
     categorySlug,
     sceneSlug,
@@ -105,7 +179,7 @@ export async function getProducts(filters: ProductFilters = {}): Promise<Product
 
   let query = client
     .from('products')
-    .select('id, name, slug, brand, category_id, price, compare_at_price, images, short_description, stock_status, inventory_quantity, is_bestseller, is_new_arrival, is_featured, created_at', { count: 'exact' })
+    .select('id, name, slug, brand, category_id, price, compare_at_price, images, short_description, stock_status, inventory_quantity, is_bestseller, is_new_arrival, is_featured, created_at, sale_mode:import_data->>sale_mode, profile_mode:import_data->commerce_profile->>sale_mode', { count: 'exact' })
     .eq('is_active', true);
 
   const requestedCategorySlugs = categorySlugs?.length
@@ -152,7 +226,16 @@ export async function getProducts(filters: ProductFilters = {}): Promise<Product
   }
 
   if (brand) {
-    query = query.eq('brand', brand);
+    // Match the catalog label before counting and paging, including legacy Hisense records.
+    const label = catalogBrand(brand);
+    if (label === 'VIDDA') {
+      const variants = brandVariants('VIDDA').map(value => `"${value}"`).join(',');
+      query = query.or(`brand.in.(${variants}),and(brand.eq.Hisense,slug.ilike.*vidda*)`);
+    } else if (label === 'Hisense') {
+      query = query.eq('brand', 'Hisense').not('slug', 'ilike', '%vidda%');
+    } else {
+      query = query.in('brand', brandVariants(brand));
+    }
   }
   if (minPrice !== undefined) {
     query = query.gte('price', minPrice.toString());
@@ -177,6 +260,10 @@ export async function getProducts(filters: ProductFilters = {}): Promise<Product
   }
 
   switch (sortBy) {
+    case 'featured':
+      query = query.order('is_featured', { ascending: false, nullsFirst: false })
+        .order('created_at', { ascending: false }).order('id');
+      break;
     case 'price_asc':
       query = query.order('price', { ascending: true });
       break;
@@ -197,12 +284,12 @@ export async function getProducts(filters: ProductFilters = {}): Promise<Product
   const { data, error, count } = await query;
   if (error) {
     console.warn('[DataService] Failed to fetch products:', error.message);
-    return { products: [], total: 0, page, pageSize, totalPages: 0 };
+    throw new Error('Unable to load catalog');
   }
 
   const total = count ?? 0;
   return {
-    products: data as Product[],
+    products: data.map(publicCard),
     total,
     page,
     pageSize,
@@ -210,7 +297,24 @@ export async function getProducts(filters: ProductFilters = {}): Promise<Product
   };
 }
 
-export async function getProductBySlug(slug: string): Promise<Product | null> {
+function publicCard(row: Partial<Product> & { sale_mode: unknown; profile_mode: unknown }) {
+  const { sale_mode, profile_mode, ...product } = row;
+  const mode = profile_mode || sale_mode;
+  return normalizePublicProduct({
+    ...product, import_data: { sale_mode: mode },
+    ...(mode === 'quote_only' ? { price: '0', compare_at_price: null } : {}),
+  } as Product);
+}
+
+export function getProductBySlug(slug: string): Promise<Product | null> {
+  return unstable_cache(
+    () => fetchProductBySlug(slug),
+    ['catalog:product-by-slug:v2', slug],
+    { tags: CATALOG_TAGS, revalidate: CATALOG_REVALIDATE }
+  )();
+}
+
+async function fetchProductBySlug(slug: string): Promise<Product | null> {
   try {
     const { data, error } = await client
       .from('products')
@@ -220,7 +324,7 @@ export async function getProductBySlug(slug: string): Promise<Product | null> {
       .maybeSingle();
     if (error) {
       console.warn('[DataService] Failed to fetch product:', error.message);
-      return null;
+      throw error;
     }
     if (!data) return null;
     const importData = data.import_data && typeof data.import_data === "object"
@@ -229,24 +333,32 @@ export async function getProductBySlug(slug: string): Promise<Product | null> {
     const mediaBackup = importData.admin_media_backup && typeof importData.admin_media_backup === "object"
       ? importData.admin_media_backup as Record<string, unknown>
       : {};
-    return {
+    return normalizePublicProduct({
       ...data,
       images: Array.isArray(data.images) && data.images.length
         ? data.images
         : Array.isArray(mediaBackup.images) ? mediaBackup.images : [],
       detail_content: data.detail_content || mediaBackup.detail_content || importData.detail_content,
-    } as Product;
+    } as Product);
   } catch (error) {
     console.error('[DataService] getProductBySlug error:', error);
-    return null;
+    throw error;
   }
 }
 
-export async function getRelatedProducts(productId: string, categoryId: string, limit = 4): Promise<Product[]> {
+export function getRelatedProducts(productId: string, categoryId: string, limit = 4): Promise<Product[]> {
+  return unstable_cache(
+    () => fetchRelatedProducts(productId, categoryId, limit),
+    ['catalog:related-products:v2', productId, categoryId, String(limit)],
+    { tags: CATALOG_TAGS, revalidate: CATALOG_REVALIDATE }
+  )();
+}
+
+async function fetchRelatedProducts(productId: string, categoryId: string, limit = 4): Promise<Product[]> {
   try {
     const { data, error } = await client
       .from('products')
-      .select('id, name, slug, brand, price, images, short_description, stock_status, inventory_quantity')
+      .select('id, name, slug, brand, price, images, short_description, stock_status, inventory_quantity, sale_mode:import_data->>sale_mode, profile_mode:import_data->commerce_profile->>sale_mode')
       .eq('category_id', categoryId)
       .eq('is_active', true)
       .neq('id', productId)
@@ -255,31 +367,35 @@ export async function getRelatedProducts(productId: string, categoryId: string, 
       console.warn('[DataService] Failed to fetch related products:', error.message);
       return [];
     }
-    return data as Product[];
+    return data.map(publicCard);
   } catch (error) {
     console.error('[DataService] getRelatedProducts error:', error);
     return [];
   }
 }
 
-export async function getBrands(): Promise<string[]> {
-  try {
-    const { data, error } = await client
-      .from('products')
-      .select('brand')
-      .eq('is_active', true)
-      .order('brand');
-    if (error) {
-      console.warn('[DataService] Failed to fetch brands:', error.message);
+export const getBrands = unstable_cache(
+  async (): Promise<string[]> => {
+    try {
+      const { data, error } = await client
+        .from('products')
+        .select('brand,slug')
+        .eq('is_active', true)
+        .order('brand');
+      if (error) {
+        console.warn('[DataService] Failed to fetch brands:', error.message);
+        return [];
+      }
+      const brands = [...new Set(data.map((p: { brand: string; slug: string }) => catalogBrand(p.brand, p.slug)))];
+      return brands.sort();
+    } catch (error) {
+      console.error('[DataService] getBrands error:', error);
       return [];
     }
-    const brands = [...new Set(data.map((p: { brand: string }) => p.brand))];
-    return brands.sort();
-  } catch (error) {
-    console.error('[DataService] getBrands error:', error);
-    return [];
-  }
-}
+  },
+  ['catalog:brands:v2'],
+  { tags: CATALOG_TAGS, revalidate: CATALOG_REVALIDATE }
+);
 
 // ============ Inquiries ============
 

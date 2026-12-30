@@ -5,10 +5,18 @@
 
 create extension if not exists pgcrypto;
 
+-- Historical installations use either UUID or varchar identifiers.
+do $schema$
+declare
+  product_type text := pg_typeof((null::public.products).id)::text;
+  order_type text := pg_typeof((null::public.orders).id)::text;
+  user_type text := pg_typeof((null::public.users).id)::text;
+begin
+execute format($tables$
 create table if not exists public.review_transactions (
   id uuid primary key default gen_random_uuid(),
-  product_id varchar(36) references public.products(id) on delete set null,
-  order_id varchar(36) references public.orders(id) on delete set null,
+  product_id %1$s references public.products(id) on delete set null,
+  order_id %2$s references public.orders(id) on delete set null,
   source_channel text not null check (source_channel in ('website', 'Alibaba', 'WhatsApp', 'manual')),
   sale_channel text not null check (sale_channel in ('website', 'Alibaba', 'WhatsApp', 'manual')),
   external_reference text,
@@ -19,7 +27,7 @@ create table if not exists public.review_transactions (
   quantity integer check (quantity is null or quantity > 0),
   transaction_date date,
   verified_at timestamptz,
-  verified_by varchar(36) references public.users(id) on delete set null,
+  verified_by %3$s references public.users(id) on delete set null,
   verification_notes text,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
@@ -35,14 +43,14 @@ create table if not exists public.review_invitations (
   used_at timestamptz,
   revoked_at timestamptz,
   status text not null default 'pending' check (status in ('pending', 'used', 'expired', 'revoked')),
-  created_by varchar(36) references public.users(id) on delete set null,
+  created_by %3$s references public.users(id) on delete set null,
   created_at timestamptz not null default now()
 );
 
 create table if not exists public.reviews (
   id uuid primary key default gen_random_uuid(),
   review_transaction_id uuid references public.review_transactions(id) on delete set null,
-  product_id varchar(36) references public.products(id) on delete set null,
+  product_id %1$s references public.products(id) on delete set null,
   review_type text not null check (review_type in ('product', 'company')),
   source_channel text not null check (source_channel in ('website', 'Alibaba', 'WhatsApp', 'manual')),
   verification_status text not null default 'unverified' check (verification_status in ('unverified', 'verified', 'rejected')),
@@ -60,7 +68,7 @@ create table if not exists public.reviews (
   locale varchar(10) not null default 'en',
   submitted_at timestamptz not null default now(),
   moderated_at timestamptz,
-  moderated_by varchar(36) references public.users(id) on delete set null,
+  moderated_by %3$s references public.users(id) on delete set null,
   published_at timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
@@ -81,12 +89,36 @@ create table if not exists public.review_media (
 create table if not exists public.review_responses (
   id uuid primary key default gen_random_uuid(),
   review_id uuid not null references public.reviews(id) on delete cascade,
-  responder_user_id varchar(36) references public.users(id) on delete set null,
+  responder_user_id %3$s references public.users(id) on delete set null,
   body text not null,
   is_public boolean not null default true,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+$tables$, product_type, order_type, user_type);
+end
+$schema$;
+
+alter table public.reviews add column if not exists invitation_id uuid references public.review_invitations(id);
+create unique index if not exists reviews_single_use_invitation on public.reviews(invitation_id);
+
+create or replace function public.consume_review_invitation() returns trigger
+language plpgsql set search_path = '' as $
+begin
+  update public.review_invitations i set used_at = now(), status = 'used'
+  where i.id = new.invitation_id and i.review_transaction_id = new.review_transaction_id
+    and i.used_at is null and i.revoked_at is null and i.status = 'pending' and i.expires_at > now()
+    and exists (select 1 from public.review_transactions t
+      where t.id = i.review_transaction_id and t.verified_at is not null
+        and (new.review_type = 'company' or t.product_id = new.product_id));
+  if not found then raise exception 'Invitation unavailable' using errcode = 'P0001'; end if;
+  return new;
+end;
+$;
+drop trigger if exists consume_review_invitation on public.reviews;
+create trigger consume_review_invitation before insert on public.reviews
+for each row execute function public.consume_review_invitation();
 
 create unique index if not exists review_transactions_order_id_unique
   on public.review_transactions(order_id) where order_id is not null;
@@ -117,36 +149,14 @@ revoke all on public.review_responses from anon, authenticated;
 revoke all on public.reviews from anon, authenticated;
 revoke all on public.review_media from anon, authenticated;
 
-grant select on public.reviews to anon, authenticated;
-grant select on public.review_media to anon, authenticated;
-grant select on public.review_responses to anon, authenticated;
-
+-- Public clients use the filtered server endpoint, never raw rows or storage paths.
+revoke all on public.review_transactions, public.review_invitations, public.reviews,
+  public.review_media, public.review_responses from public;
+grant select, insert, update on public.review_transactions, public.review_invitations,
+  public.reviews, public.review_media, public.review_responses to service_role;
 drop policy if exists reviews_public_approved_select on public.reviews;
-create policy reviews_public_approved_select on public.reviews
-  for select to anon, authenticated
-  using (moderation_status = 'approved');
-
 drop policy if exists review_media_public_select on public.review_media;
-create policy review_media_public_select on public.review_media
-  for select to anon, authenticated
-  using (
-    is_public = true
-    and exists (
-      select 1 from public.reviews r
-      where r.id = review_media.review_id and r.moderation_status = 'approved'
-    )
-  );
-
 drop policy if exists review_responses_public_select on public.review_responses;
-create policy review_responses_public_select on public.review_responses
-  for select to anon, authenticated
-  using (
-    is_public = true
-    and exists (
-      select 1 from public.reviews r
-      where r.id = review_responses.review_id and r.moderation_status = 'approved'
-    )
-  );
 
 comment on table public.review_transactions is 'Verified or manually recorded customer transaction evidence for review invitations.';
 comment on table public.review_invitations is 'One-time hashed invitation tokens; raw tokens must never be stored.';

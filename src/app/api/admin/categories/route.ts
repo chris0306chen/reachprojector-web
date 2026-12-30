@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidateTag } from "next/cache";
 import { getSupabaseClient } from "@/storage/database/supabase-client";
 import { getCurrentUser, hasPermission } from "@/lib/auth";
 
@@ -81,6 +82,7 @@ export async function PATCH(request: NextRequest) {
     }
     const { data, error } = await supabase.from("categories").update(update).eq("id", id).select().single();
     if (error) throw error;
+    revalidateTag("catalog", "max");
     return NextResponse.json({ success: true, data });
   } catch (error) {
     console.error("Failed to update category:", error);
@@ -126,6 +128,7 @@ export async function POST(request: NextRequest) {
       .from("categories").update({ is_active: false, updated_at: new Date().toISOString() }).eq("id", body.source_id);
     if (sourceError) throw sourceError;
 
+    revalidateTag("catalog", "max");
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error("Failed to merge category:", error);

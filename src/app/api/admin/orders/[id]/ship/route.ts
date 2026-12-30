@@ -55,7 +55,7 @@ export async function PUT(
     if (error) throw error;
     if (!data) return NextResponse.json({ error: "Order changed; reload and retry" }, { status: 409 });
 
-    sendShippingNotification({
+    await sendShippingNotification({
       orderId: currentOrder.order_id,
       productName: currentOrder.product_name,
       customerEmail: currentOrder.payer_email,

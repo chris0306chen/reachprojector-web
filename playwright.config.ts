@@ -8,6 +8,8 @@ export default defineConfig({
   reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',
   use: {
     baseURL: process.env.SITE_URL || 'https://www.reachprojector.com',
+    ...(process.env.SITE_TEST_CHROME === '1' ? { channel: 'chrome' } : {}),
+    ...(process.env.SITE_TEST_PROXY ? { proxy: { server: process.env.SITE_TEST_PROXY } } : {}),
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },

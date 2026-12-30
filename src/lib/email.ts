@@ -11,6 +11,8 @@ export interface SendEmailOptions {
   replyTo?: string;
   cc?: string | string[];
   bcc?: string | string[];
+  attachments?: Array<{ filename: string; content: string }>;
+  idempotencyKey?: string;
 }
 
 export interface SendEmailResult {
@@ -40,19 +42,21 @@ export async function sendEmail(options: SendEmailOptions): Promise<SendEmailRes
   if (options.replyTo) payload.reply_to = options.replyTo;
   if (options.cc) payload.cc = Array.isArray(options.cc) ? options.cc : [options.cc];
   if (options.bcc) payload.bcc = Array.isArray(options.bcc) ? options.bcc : [options.bcc];
+  if (options.attachments?.length) payload.attachments = options.attachments;
 
   const response = await fetch(RESEND_API_URL, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
       Authorization: `Bearer ${apiKey}`,
+      ...(options.idempotencyKey ? { 'Idempotency-Key': options.idempotencyKey } : {}),
     },
+    signal: AbortSignal.timeout(options.attachments?.length ? 20000 : 6000),
     body: JSON.stringify(payload),
   });
 
   if (!response.ok) {
-    const errorBody = await response.text();
-    throw new Error(`Resend API error (${response.status}): ${errorBody}`);
+    throw new Error(`Resend API error (${response.status})`);
   }
 
   const data = await response.json();

@@ -2,12 +2,12 @@ import type { Metadata } from 'next';
 import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
-import { locales, type Locale, rtlLocales } from '@/i18n/config';
+import { locales, type Locale } from '@/i18n/config';
 import { Header } from '@/components/layout/header';
 import { Footer } from '@/components/layout/footer';
 import { WhatsAppFloat } from '@/components/WhatsAppFloat';
 import { buildLocalizedAlternates, generateOrganizationSchema } from '@/lib/seo';
-import { getCategories } from '@/lib/data-service';
+import { getStorefrontCategories } from '@/lib/data-service';
 import './globals.css';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -50,21 +50,17 @@ export default async function LocaleLayout({
   }
 
   const messages = await getMessages();
-  const categories = await getCategories();
-  const isRtl = rtlLocales.includes(locale as Locale);
-  const dir = isRtl ? 'rtl' : 'ltr';
+  const categories = await getStorefrontCategories();
 
   return (
-    <html lang={locale} dir={dir}>
-      <body className="antialiased">
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(generateOrganizationSchema()) }} />
-        <NextIntlClientProvider messages={messages}>
-          <Header categories={categories.map(({ id, name, slug, parent_id, sort_order }) => ({ id, name, slug, parent_id, sort_order }))} />
-          <main className="min-h-screen">{children}</main>
-          <Footer />
-          <WhatsAppFloat />
-        </NextIntlClientProvider>
-      </body>
-    </html>
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(generateOrganizationSchema()) }} />
+      <NextIntlClientProvider messages={messages}>
+        <Header categories={categories.map(({ id, name, slug, parent_id, sort_order }) => ({ id, name, slug, parent_id, sort_order }))} />
+        <main className="min-h-screen">{children}</main>
+        <Footer categorySlugs={categories.map((category) => category.slug)} />
+        <WhatsAppFloat />
+      </NextIntlClientProvider>
+    </>
   );
 }

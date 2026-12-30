@@ -112,3 +112,10 @@ npx tsx src/scripts/seed.ts  # 重新导入种子数据
 - 所有 Supabase 调用必须检查 `{ data, error }` 并 throw
 - 客户端动态数据必须用 'use client' + useEffect + useState
 - 品牌色：深蓝 #0F172A + 橙色 #F97316 + 白色
+
+## 前台目录缓存（Active CPU 优化，勿回退）
+
+- `src/lib/data-service.ts` 的只读查询统一用 `unstable_cache` + `catalog` 标签 + `revalidate: 3600`，以降低 Vercel Hobby Fluid Active CPU（上限 4h/30 天，曾逼近 98%）。
+- 新增前台只读 Supabase 查询请沿用该写法；免费文本搜索保持实时查询，避免无界缓存键。
+- 凡是修改 products / categories / scenes 的后台写入接口，成功返回前必须调用 `revalidateTag("catalog", "max")`（Next.js 16 需第二个参数），否则前台改动不会立即生效。
+- 不要把这些查询改回每次直连无缓存，否则 Active CPU 会再次逼近上限。

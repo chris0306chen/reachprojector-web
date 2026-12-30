@@ -1,5 +1,12 @@
+import { buildLocalizedAlternates } from '@/lib/seo';
 import { Shield, Truck, DollarSign, Globe, Award, Users } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  const t = await getTranslations({ locale });
+  return { title: t('about.subtitle'), description: t('about.metaDescription'), alternates: buildLocalizedAlternates(locale, '/about') };
+}
 
 export const dynamic = 'force-dynamic';
 

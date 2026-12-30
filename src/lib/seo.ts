@@ -42,6 +42,7 @@ export interface ProductSEOData {
   originalPrice?: number
   currency: string
   sku: string
+  slug?: string
   category: string
   availability: 'in_stock' | 'out_of_stock' | 'preorder'
   rating?: number
@@ -50,6 +51,7 @@ export interface ProductSEOData {
   locale?: string
   additionalProperties?: Array<{ name: string; value: string }>
   includeOffer?: boolean
+  shippingRates?: Array<{ country: string; cost: number }>
 }
 
 export interface BreadcrumbItem {
@@ -132,7 +134,6 @@ export function generateProductSchema(product: ProductSEOData) {
     description: product.description,
     image: product.image,
     sku: product.sku,
-    mpn: product.sku,
     category: product.category,
     ...(product.additionalProperties?.length
       ? {
@@ -149,8 +150,19 @@ export function generateProductSchema(product: ProductSEOData) {
             '@type': 'Offer',
             price: product.price,
             priceCurrency: product.currency,
+            ...(product.shippingRates?.length ? {
+              shippingDetails: product.shippingRates.map(({ country, cost }) => ({
+                '@type': 'OfferShippingDetails',
+                shippingDestination: { '@type': 'DefinedRegion', addressCountry: country },
+                shippingRate: { '@type': 'MonetaryAmount', currency: product.currency, value: cost },
+              })),
+            } : {}),
             availability: availabilityMap[product.availability],
-            url: `${SITE_URL}/${product.locale || 'en'}/products/${product.sku}`,
+            url: `${SITE_URL}/${product.locale || 'en'}/products/${product.slug || product.sku}`,
+            hasMerchantReturnPolicy: {
+              '@type': 'MerchantReturnPolicy',
+              merchantReturnLink: `${SITE_URL}/${product.locale || 'en'}/returns-refunds`,
+            },
             seller: {
               '@type': 'Organization',
               name: SITE_NAME,
@@ -233,7 +245,7 @@ export function generateFAQSchema(faqs: FAQItem[]) {
 // ---------------------------------------------------------------------------
 
 export function generateItemListSchema(
-  items: { name: string; slug: string; price: number }[]
+  items: { name: string; slug: string; price: number }[], locale: string
 ) {
   return {
     '@context': 'https://schema.org',
@@ -242,12 +254,12 @@ export function generateItemListSchema(
       '@type': 'ListItem',
       position: index + 1,
       name: item.name,
-      url: `${SITE_URL}/products/${item.slug}`,
-      offers: {
+      url: `${SITE_URL}/${locale}/products/${item.slug}`,
+      ...(item.price > 0 ? { offers: {
         '@type': 'Offer',
         price: item.price,
         priceCurrency: 'USD',
-      },
+      } } : {}),
     })),
   }
 }
@@ -262,10 +274,14 @@ export function generateOrganizationSchema() {
     '@type': 'Organization',
     name: SITE_NAME,
     legalName: 'Quanzhou Reach Technology Co., Ltd.',
+    hasMerchantReturnPolicy: {
+      '@type': 'MerchantReturnPolicy',
+      merchantReturnLink: `${SITE_URL}/en/returns-refunds`,
+    },
     url: SITE_URL,
     logo: `${SITE_URL}/images/logo.png`,
     description:
-      'Projector advice and global retail for home buyers, with wholesale sourcing and AV project support for business customers.',
+      'Projectors, accessories and OEM projection modules for equipment manufacturers.',
     contactPoint: {
       '@type': 'ContactPoint',
       telephone: '+86-13655920080',
@@ -288,7 +304,7 @@ export function generateWebSiteSchema() {
     name: SITE_NAME,
     url: SITE_URL,
     description:
-      'Expert projector selection guidance and global retail for home buyers, with wholesale sourcing and AV project support for business customers.',
+      'Browse projectors and accessories or request optical engines and driver boards for OEM integration.',
     publisher: {
       '@type': 'Organization',
       name: SITE_NAME,

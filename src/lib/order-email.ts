@@ -1,5 +1,26 @@
 import { sendEmail } from '@/lib/email';
 
+const businessEmail = 'info@reachtronics.com';
+const trackingLink = `
+  <p><a href="https://www.reachprojector.com/en/order-lookup" style="display:inline-block;background:#0f172a;color:white;padding:12px 20px;border-radius:6px;text-decoration:none">Track Order</a></p>
+  <p>Copy the order number above exactly as shown and enter the email used for payment. No account is needed.</p>`;
+
+// Only call after provider authentication. No address, customer or checkout token in alerts.
+export async function alertPaymentIssue(provider: 'stripe' | 'paypal', reference: string, reason: string) {
+  const ref = reference.replace(/[^a-zA-Z0-9_-]/g, '').slice(-48);
+  console.error('Payment requires review:', provider, ref, reason);
+  try {
+    await sendEmail({
+      to: businessEmail,
+      idempotencyKey: `payment-review/${provider}/${ref}/${reason}`,
+      subject: `[REACH] ${provider} payment needs review: ${ref}`,
+      html: `<p>${escapeHtml(reason)} — ${provider} reference: ${ref}</p><p>Compare the payment dashboard with the website orders before fulfillment. Do not charge the buyer again.</p>`,
+    });
+  } catch {
+    console.error('Payment review email failed:', provider, ref);
+  }
+}
+
 interface OrderConfirmationInput {
   orderId: string;
   productName: string;
@@ -26,7 +47,6 @@ function validEmail(value: string | null): value is string {
 }
 
 export async function sendOrderConfirmation(input: OrderConfirmationInput): Promise<void> {
-  const businessEmail = 'info@reachtronics.com';
   const customerEmail = validEmail(input.customerEmail) ? input.customerEmail : null;
   const recipient = customerEmail || businessEmail;
   const method = input.paymentMethod === 'stripe' ? 'Card (Stripe)' : 'PayPal';
@@ -37,6 +57,7 @@ export async function sendOrderConfirmation(input: OrderConfirmationInput): Prom
 
   await sendEmail({
     to: recipient,
+    idempotencyKey: `order-confirmation/${input.orderId}`,
     bcc: customerEmail ? businessEmail : undefined,
     replyTo: businessEmail,
     subject: `REACH PROJECTOR order confirmation ${input.orderId}`,
@@ -54,6 +75,7 @@ export async function sendOrderConfirmation(input: OrderConfirmationInput): Prom
           ${input.shippingAddress ? `<tr><td style="padding:8px;border-bottom:1px solid #e2e8f0">Delivery address</td><td style="padding:8px;border-bottom:1px solid #e2e8f0;white-space:pre-line">${escapeHtml(input.shippingAddress)}</td></tr>` : ''}
           ${paymentEntityDisclosure ? `<tr><td style="padding:8px">Payment processing</td><td style="padding:8px">${paymentEntityDisclosure}</td></tr>` : `<tr><td style="padding:8px">Seller</td><td style="padding:8px">${seller}</td></tr>`}
         </table>
+        ${trackingLink}
         <p>Questions? Reply to this email or contact ${businessEmail}.</p>
       </div>
     `,
@@ -84,6 +106,7 @@ export async function sendShippingNotification(input: ShippingNotificationInput)
           <tr><td style="padding:8px;border-bottom:1px solid #e2e8f0">Shipping method</td><td style="padding:8px;border-bottom:1px solid #e2e8f0">${escapeHtml(input.shippingMethod)}</td></tr>
           <tr><td style="padding:8px">Tracking number</td><td style="padding:8px">${escapeHtml(input.trackingNumber)}</td></tr>
         </table>
+        ${trackingLink}
         <p>Use the carrier's official tracking website or reply to this email if you need assistance.</p>
       </div>
     `,

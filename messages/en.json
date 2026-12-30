@@ -1,8 +1,8 @@
 {
   "metadata": {
-    "title": "Reach Projector | Expert Projector Advice & Global Retail",
-    "description": "Choose a projector for your room, screen size, ambient light and budget. Compare verified specifications, regional versions, shipping terms and buying options.",
-    "keywords": "projector buying guide, compare projectors, home theater projector, laser projector, ultra short throw projector, projector shipping, wholesale projectors, REACH PROJECTOR"
+    "title": "Projectors, accessories and OEM modules | REACH PROJECTOR",
+    "description": "Compare projectors, screens and mounts, or request an optical engine and driver board for your device.",
+    "keywords": "Projectors, accessories and OEM modules"
   },
   "common": {
     "loading": "Loading...",
@@ -28,7 +28,7 @@
     "authorizedDealer": "Projector Advice & Global Retail",
     "projectors": "Projectors",
     "solutions": "Solutions",
-    "oemOdmProjectors": "Business & Project Support",
+    "oemOdmProjectors": "OEM Modules",
     "educationCorporate": "Education & Corporate",
     "hospitalityLiving": "Hospitality & Living",
     "eventsRentals": "Events & Rentals",
@@ -50,10 +50,10 @@
   "home": {
     "hero": {
       "subtitle": "Expert guidance for home and business buyers",
-      "title1": "Choose the Right",
-      "title2": "Projector. Buy with",
-      "title3": "Confidence.",
-      "description": "Compare projectors by room, ambient light, screen size, throw distance and budget—with clear guidance on regional versions, shipping, duties and support.",
+      "title1": "Projectors,",
+      "title2": "accessories and",
+      "title3": "OEM modules",
+      "description": "Compare projectors, screens and mounts, or request an optical engine and driver board for your device.",
       "getOemQuote": "Find My Projector",
       "browseProducts": "Shop Projectors",
       "exploreKits": "Shop by Use Case",
@@ -76,8 +76,8 @@
     "categories": {
       "title": "Shop by Category",
       "description": "Start with the projector type or accessory you need, then compare verified specifications and practical fit.",
-      "projectors": "4K Laser Projectors",
-      "projectorsDesc": "Premium 4K projectors from XGIMI, Hisense, JMGO with laser light source",
+      "projectors": "Projectors",
+      "projectorsDesc": "Compare models by image size, brightness and throw distance.",
       "ustLaser": "UST Laser TV",
       "ustLaserDesc": "Ultra short throw laser TVs, 100-120\" from inches away",
       "mounts": "Projector Mounts",
@@ -86,8 +86,8 @@
       "screensDesc": "Motorized, fixed frame, portable & ALR screens for any environment"
     },
     "bestsellers": {
-      "title": "Best Sellers",
-      "description": "A focused selection for buyers comparing real specifications, room fit and international purchase requirements."
+      "title": "Featured Products",
+      "description": "Browse selected models or view the full catalog."
     },
     "solutions": {
       "title": "Start with the Space, Then Build the System",
@@ -163,8 +163,8 @@
       }
     },
     "b2b": {
-      "title": "Projector Sourcing for Business & AV Projects",
-      "description": "For dealers, installers, hotels, schools, offices and event teams: request product selection, volume pricing, regional configuration and international delivery support.",
+      "title": "Wholesale and OEM inquiries",
+      "description": "Tell us the model, quantity and destination for a wholesale quote. For an embedded module, share your image size, throw distance and input requirements.",
       "cta": "Request a Business Quote",
       "features": {
         "bulkPricing": "Bulk Pricing",
@@ -190,6 +190,7 @@
     "authorizedDealerOf": "Authorized Dealer Of"
   },
   "products": {
+    "smartProjectors": "Home Smart Projectors",
     "title": "Products",
     "subtitle": "Compare verified projector specifications, regional configurations and purchase options for home and business use.",
     "breadcrumb": {
@@ -330,6 +331,7 @@
     "preShipmentCheck": "Configuration checked before shipment"
   },
   "about": {
+    "metaDescription": "Learn how REACH PROJECTOR helps buyers choose projectors and accessories and match optical engines and driver boards to equipment designs.",
     "subtitle": "About REACH PROJECTOR",
     "title": "Helping Buyers Choose the Right Projector",
     "description": "REACH PROJECTOR helps home and business buyers compare verified specifications, room fit, regional versions and international purchase requirements before ordering.",
@@ -420,7 +422,7 @@
     }
   },
   "Footer": {
-    "description": "Projector advice and global retail for home buyers, with wholesale sourcing and AV project support for business customers.",
+    "description": "Compare projectors, screens and mounts, or request an optical engine and driver board for your device.",
     "addressFujian": "No. 1108 Quan'an North Road, Jinjiang City, Quanzhou City, Fujian Province, China",
     "addressHongKong": "No. 1108 Quan'an North Road, Jinjiang City, Quanzhou City, Fujian Province, China",
     "products": "Products",

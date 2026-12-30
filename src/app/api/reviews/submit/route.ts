@@ -53,13 +53,14 @@ export async function POST(request: Request) {
     if (input.review_type === 'product' && !transaction.product_id) return NextResponse.json({ error: 'This invitation is not linked to a product.' }, { status: 400 })
 
     const { data: review, error: reviewError } = await db.from('reviews').insert({
+      invitation_id: invitation.id,
       review_transaction_id: invitation.review_transaction_id,
       product_id: input.review_type === 'product' ? transaction.product_id : null,
       review_type: input.review_type,
       source_channel: transaction.source_channel,
       verification_status: 'verified',
       moderation_status: 'pending',
-      product_rating: input.product_rating ?? null,
+      product_rating: input.review_type === 'product' ? input.product_rating : null,
       service_rating: input.service_rating ?? null,
       title: input.title,
       body: input.body,
@@ -73,24 +74,29 @@ export async function POST(request: Request) {
       submitted_at: now,
     }).select('id').single()
     if (reviewError) {
-      if (reviewError.code === '23505') return NextResponse.json({ error: 'This invitation has already been used for this review type.' }, { status: 409 })
+      if (['23505', 'P0001'].includes(reviewError.code)) return NextResponse.json({ error: 'This invitation has already been used for this review type.' }, { status: 409 })
       throw reviewError
     }
 
+    // Review and token consumption commit together. A photo failure must not prompt resubmission.
     if (image) {
-      const bucket = 'review-media'
-      const { data: buckets } = await db.storage.listBuckets()
-      if (!buckets?.some((bucketInfo) => bucketInfo.name === bucket)) await db.storage.createBucket(bucket, { public: false, fileSizeLimit: 5 * 1024 * 1024 })
-      const safeName = image.name.toLowerCase().replace(/[^a-z0-9._-]/g, '-').slice(0, 160)
-      const storagePath = `${review.id}/${Date.now()}-${safeName}`
-      const { error: uploadError } = await db.storage.from(bucket).upload(storagePath, image, { contentType: image.type, upsert: false })
-      if (uploadError) throw uploadError
-      const { error: mediaError } = await db.from('review_media').insert({ review_id: review.id, storage_path: storagePath, is_public: input.allow_public_image })
-      if (mediaError) throw mediaError
+      const bucket = db.storage.from('review-media')
+      const storagePath = `${review.id}/${crypto.randomUUID()}`
+      try {
+        const { data: settings, error } = await db.storage.getBucket('review-media')
+        if (error || !settings || settings.public) throw new Error('Private bucket required')
+        const { error: uploadError } = await bucket.upload(storagePath, image, { contentType: image.type, upsert: false })
+        if (uploadError) throw uploadError
+        const { error: mediaError } = await db.from('review_media').insert({ review_id: review.id, storage_path: storagePath, is_public: input.allow_public_image })
+        if (mediaError) {
+          const { error: cleanupError } = await bucket.remove([storagePath])
+          if (cleanupError) console.error('Review media cleanup required', review.id)
+          throw mediaError
+        }
+      } catch {
+        return NextResponse.json({ success: true, review_id: review.id, imageFailed: true })
+      }
     }
-
-    const { error: markUsedError } = await db.from('review_invitations').update({ used_at: now, status: 'used' }).eq('id', invitation.id).eq('status', 'pending')
-    if (markUsedError) throw markUsedError
     return NextResponse.json({ success: true, review_id: review.id })
   } catch (error) {
     console.error('Failed to submit review', error)

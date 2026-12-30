@@ -7,6 +7,23 @@ const nextConfig: NextConfig = {
   // outputFileTracingRoot: path.resolve(__dirname, '../../'),  // Uncomment and add 'import path from "path"' if needed
   /* config options here */
   allowedDevOrigins: ['*.dev.coze.site'],
+  async redirects() {
+    // Only legacy paths with a verified live destination. Keep the two M2 editions separate.
+    const aliases = {
+      'DRAFT-MWLKHKHQ': 'vidda-big-eye-m2-pro-flagship-edition-4k-triple-laser-projector-1800-cvia-lumens-1-3-optical-zoom-360-gimbal',
+      'VIDDA-M2-PRO': 'vidda-m2-pro-projector',
+      'VIDDA-C5-ULTRA': 'vidda-c5-ultra-4k-rgb-laser-projector',
+      '1': 'xgimi-x50-ultra-max-4k-laser-projector',
+    };
+    return [
+      { source: '/home', destination: '/en', permanent: true },
+      { source: '/shop', destination: '/en/products', permanent: true },
+      ...Object.entries(aliases).flatMap(([sku, slug]) => [
+        { source: `/products/${sku}`, destination: `/en/products/${slug}`, permanent: true },
+        { source: `/:locale(en|zh|ru|es|ar)/products/${sku}`, destination: `/:locale/products/${slug}`, permanent: true },
+      ]),
+    ];
+  },
   images: {
     remotePatterns: [
       {

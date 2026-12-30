@@ -6,6 +6,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const { locale } = await params
   return {
     title: 'Submit a Customer Review | REACH PROJECTOR',
+    robots: { index: false, follow: false },
     description: 'Submit an invited product or company review for moderation.',
     alternates: buildLocalizedAlternates(locale, '/reviews/submit'),
   }

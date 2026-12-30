@@ -4,6 +4,7 @@ on:
   workflow_dispatch:
   schedule:
     - cron: '20 1 * * *'
+    - cron: '20 7,13,19 * * *'
   push:
     branches: [main]
 
@@ -11,7 +12,14 @@ permissions:
   contents: read
 
 jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - run: node scripts/storefront-watch.mjs
   smoke:
+    if: github.event.schedule != '20 7,13,19 * * *'
     name: Storefront smoke tests
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -37,6 +45,7 @@ jobs:
           retention-days: 7
 
   lighthouse:
+    if: github.event.schedule != '20 7,13,19 * * *'
     name: SEO and performance checks
     runs-on: ubuntu-latest
     timeout-minutes: 15

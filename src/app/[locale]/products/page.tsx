@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
+import { catalogBrand } from '@/lib/catalog-brand';
 import { buildLocalizedAlternates, generateItemListSchema } from '@/lib/seo';
 import Link from 'next/link';
-import { getProducts, getCategories, getBrands } from '@/lib/data-service';
+import { getProducts, getStorefrontCategories, getBrands } from '@/lib/data-service';
+import { notFound, permanentRedirect } from 'next/navigation';
 import { ProductsClient } from './products-client';
 import { getTranslations } from 'next-intl/server';
 import { SlidersHorizontal } from 'lucide-react';
@@ -9,8 +11,8 @@ import { SlidersHorizontal } from 'lucide-react';
 export const dynamic = 'force-dynamic';
 
 const CATEGORY_META: Record<string, { title: string; description: string; keywords: string[] }> = {
-  '4k-laser-projectors': {
-    title: '4K Laser Projectors | Compare XGIMI, Hisense & JMGO',
+  'projectors': {
+    title: 'Projectors | REACH PROJECTOR',
     description: 'Compare 4K laser projectors by brightness, throw type, room fit and regional configuration. Retail purchasing and business quotations are available.',
     keywords: ['4k laser projector', 'compare 4k projectors', 'xgimi 4k projector', 'hisense 4k laser'],
   },
@@ -19,7 +21,7 @@ const CATEGORY_META: Record<string, { title: string; description: string; keywor
     description: 'Compare ultra-short-throw projectors and laser TVs by screen compatibility, room light, image size and installation requirements.',
     keywords: ['ust laser tv', 'ultra short throw projector', 'hisense laser tv', 'formovie theater'],
   },
-  'projector-mounts': {
+  'projector-mounts-stands': {
     title: 'Projector Mounts | Ceiling, Wall & Floor Stands',
     description: 'Choose projector mounts and stands by projector type, placement, adjustment range and installation requirements.',
     keywords: ['projector mount', 'projector bracket', 'ceiling projector mount', 'UST projector stand'],
@@ -32,9 +34,8 @@ const CATEGORY_META: Record<string, { title: string; description: string; keywor
 }
 
 const PRIMARY_CATEGORY_SLUGS = [
-  '4k-laser-projectors',
-  'ust-laser-tv',
-  'projector-mounts',
+  'projectors',
+  'projector-mounts-stands',
   'projection-screens',
 ] as const;
 
@@ -43,9 +44,22 @@ export async function generateMetadata({ params: routeParams, searchParams }: Pr
   const query = await searchParams
   const category = query?.category
   const meta = category ? CATEGORY_META[category] : null
+  const t = await getTranslations({ locale })
+  const categoryNames: Record<string, string> = {
+    projectors: t('home.categories.projectors'),
+    'ust-laser-tv': t('home.categories.ustLaser'),
+    'home-smart-projectors': t('products.smartProjectors'),
+  }
+  const name = category && Object.hasOwn(categoryNames, category) ? categoryNames[category] : undefined
   const path = category ? `/products?category=${encodeURIComponent(category)}` : '/products'
-  if (!meta) return { title: 'All Products | REACH PROJECTOR', alternates: buildLocalizedAlternates(locale, path) }
-  return { title: meta.title, description: meta.description, keywords: meta.keywords, alternates: buildLocalizedAlternates(locale, path) }
+  const filtered = query.brand || query.search || query.minPrice || query.maxPrice || query.sort
+  return {
+    title: name ? `${name} | REACH PROJECTOR` : meta?.title ?? `${t('products.filters.allProducts')} | REACH PROJECTOR`,
+    description: locale === 'en' && meta ? meta.description : t('products.subtitle'),
+    keywords: meta?.keywords,
+    alternates: buildLocalizedAlternates(locale, path),
+    ...(filtered ? { robots: { index: false, follow: true } } : {}),
+  }
 }
 
 interface ProductsPageProps {
@@ -61,10 +75,19 @@ interface ProductsPageProps {
   }>;
 }
 
-export default async function ProductsPage({ searchParams }: ProductsPageProps) {
+export default async function ProductsPage({ params: routeParams, searchParams }: ProductsPageProps) {
+  const { locale } = await routeParams;
   const t = await getTranslations('products');
   const params = await searchParams;
-  const page = parseInt(params.page || '1');
+  if (['category', 'brand', 'search', 'sort', 'page', 'minPrice', 'maxPrice'].some(key => Array.isArray(params[key as keyof typeof params]))) notFound();
+  if (params.category === '4k-laser-projectors') {
+    permanentRedirect(`/${locale}/products?${new URLSearchParams({ ...params, category: 'projectors' })}`);
+  }
+  const page = Number(params.page || '1');
+  if (params.brand && catalogBrand(params.brand) !== params.brand) {
+    permanentRedirect(`/${locale}/products?${new URLSearchParams({ ...params, brand: catalogBrand(params.brand) })}`);
+  }
+  if (!Number.isSafeInteger(page) || page < 1) notFound();
   const sortBy = (params.sort as 'newest' | 'price_asc' | 'price_desc' | 'name') || 'newest';
 
   const [result, categories, brands] = await Promise.all([
@@ -78,9 +101,17 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
       page,
       pageSize: 12,
     }),
-    getCategories(),
+    getStorefrontCategories(),
     getBrands(),
   ]);
+
+  // An unavailable catalog lookup is not evidence that a category was retired.
+  if (params.category === 'projector-mounts' && categories.some(c => c.slug === 'projector-mounts-stands')) {
+    permanentRedirect(`/${locale}/products?${new URLSearchParams({ ...params, category: 'projector-mounts-stands' })}`);
+  }
+  if (params.category && categories.length && !categories.some(c => c.slug === params.category)) notFound();
+  if (params.brand && brands.length && !brands.includes(params.brand)) notFound();
+  if (result.total > 0 && page > result.totalPages) notFound();
 
   const primaryCategories = PRIMARY_CATEGORY_SLUGS
     .map((slug) => categories.find((category) => category.slug === slug))
@@ -98,7 +129,7 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
         <h3 className="text-sm font-semibold text-slate-950">{t('filters.category')}</h3>
         <div className="mt-3 flex flex-wrap gap-2 lg:block lg:space-y-1">
           <Link
-            href="/products"
+            href={`/${locale}/products`}
             className={`block rounded-lg px-3 py-2 text-sm transition ${
               !params.category
                 ? 'bg-slate-950 font-semibold text-white'
@@ -115,7 +146,7 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
                 <summary className={`flex cursor-pointer list-none items-center justify-between rounded-lg px-3 py-2 text-sm transition marker:content-none ${
                   isActive ? 'bg-slate-100 font-semibold text-slate-950' : 'text-slate-700 hover:bg-slate-100 hover:text-slate-950'
                 }`}>
-                  <Link href={`/products?category=${category.slug}`} className="min-w-0 flex-1">
+                  <Link href={`/${locale}/products?category=${category.slug}`} className="min-w-0 flex-1">
                     {category.name}
                   </Link>
                   {children.length > 0 && <span aria-hidden="true" className="ms-3 text-slate-400 transition group-open:rotate-180">⌄</span>}
@@ -125,7 +156,7 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
                     {children.map((child) => (
                       <Link
                         key={child.slug}
-                        href={`/products?category=${child.slug}`}
+                        href={`/${locale}/products?category=${child.slug}`}
                         className={`block rounded-lg px-3 py-2 text-sm transition ${
                           params.category === child.slug
                             ? 'bg-slate-950 font-semibold text-white'
@@ -149,7 +180,9 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
           {brands.map((brand) => (
             <Link
               key={brand}
-              href={`/products?brand=${encodeURIComponent(brand)}${params.category ? `&category=${params.category}` : ''}`}
+              rel="nofollow"
+              prefetch={false}
+              href={`/${locale}/products?brand=${encodeURIComponent(brand)}${params.category ? `&category=${params.category}` : ''}`}
               className={`block rounded-lg px-3 py-2 text-sm transition ${
                 params.brand === brand
                   ? 'bg-orange-50 font-semibold text-orange-700'
@@ -174,7 +207,9 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
           ].map((range) => (
             <Link
               key={range.label}
-              href={`/products?minPrice=${range.min}${range.max ? `&maxPrice=${range.max}` : ''}${params.category ? `&category=${params.category}` : ''}`}
+              rel="nofollow"
+              prefetch={false}
+              href={`/${locale}/products?minPrice=${range.min}${range.max ? `&maxPrice=${range.max}` : ''}${params.category ? `&category=${params.category}` : ''}`}
               className="block rounded-lg px-3 py-2 text-sm text-slate-600 transition hover:bg-slate-100 hover:text-slate-950"
             >
               {range.label}
@@ -190,7 +225,7 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
       <div className="border-b border-slate-200 bg-white">
         <div className="mx-auto max-w-7xl px-4 py-3 sm:px-6 lg:px-8">
           <nav className="flex items-center gap-2 text-sm">
-            <Link href="/" className="text-slate-500 hover:text-slate-900 transition-colors">{t('breadcrumb.home')}</Link>
+            <Link href={`/${locale}`} className="text-slate-500 hover:text-slate-900 transition-colors">{t('breadcrumb.home')}</Link>
             <span className="text-slate-300">/</span>
             <span className="text-slate-900 font-medium">{t('title')}</span>
             {params.category && (
@@ -239,13 +274,15 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
               currentSort={sortBy}
               currentCategory={params.category}
               currentBrand={params.brand}
+              minPrice={params.minPrice}
+              maxPrice={params.maxPrice}
               currentSearch={params.search}
             />
           </div>
         </div>
       </div>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(generateItemListSchema(
-        result.products.map(p => ({ name: p.name, slug: p.slug, price: Number(p.price) || 0 }))
+        result.products.map(p => ({ name: p.name, slug: p.slug, price: Number(p.price) || 0 })), locale
       )) }} />
     </main>
   );

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidateTag } from "next/cache";
 import { getSupabaseClient } from "@/storage/database/supabase-client";
 import { getCurrentUser, hasPermission } from "@/lib/auth";
 import { normalizeProductDetail, type ProductDetailContent } from "@/lib/product-detail";
@@ -226,6 +227,7 @@ export async function POST(request: NextRequest) {
       .select("*")
       .single();
     if (error) throw error;
+    revalidateTag("catalog", "max");
     return NextResponse.json({ success: true, data }, { status: 201 });
   } catch (error) {
     console.error("Failed to create product draft:", error);

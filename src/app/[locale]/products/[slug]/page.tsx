@@ -1,3 +1,4 @@
+import { cleanPublicProductText } from '@/lib/public-product-copy';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
@@ -8,6 +9,7 @@ import { buildLocalizedAlternates, generateProductSchema, generateBreadcrumbSche
 import { getPublicProductReviews } from '@/lib/reviews';
 import { normalizeProductDetail } from '@/lib/product-detail';
 import { getProductCommerceProfile } from '@/lib/product-commerce';
+import { productShippingRates } from '@/lib/product-shipping-schema';
 import { getTranslations } from 'next-intl/server';
 
 export const dynamic = 'force-dynamic';
@@ -16,9 +18,31 @@ interface ProductDetailPageProps {
   params: Promise<{ locale: string; slug: string }>;
 }
 
+async function localizedProduct(locale: string, slug: string) {
+  const raw = await getProductBySlug(slug);
+  if (!raw) return null;
+  const product = {
+    ...raw,
+    ...(getProductCommerceProfile(raw.import_data).saleMode === 'quote_only' ? { price: '0', compare_at_price: null } : {}),
+    description: cleanPublicProductText(raw.description),
+    short_description: cleanPublicProductText(raw.short_description),
+    meta_description: cleanPublicProductText(raw.meta_description),
+  };
+  if (locale !== 'ru') return product;
+  const t = await getTranslations({ locale, namespace: 'products.items' });
+  if (!t.has(`${slug}.name`) || !t.has(`${slug}.shortDescription`)) return product;
+  const name = t(`${slug}.name`);
+  const summary = t(`${slug}.shortDescription`);
+  return {
+    ...product, name, seo_title: `${name} | REACH PROJECTOR`,
+    meta_description: summary, short_description: summary,
+    description: t.has(`${slug}.description`) ? t(`${slug}.description`) : product.description,
+  };
+}
+
 export async function generateMetadata({ params }: ProductDetailPageProps): Promise<Metadata> {
   const { locale, slug } = await params;
-  const product = await getProductBySlug(slug);
+  const product = await localizedProduct(locale, slug);
   if (!product) return { title: 'Product Not Found' };
 
   return {
@@ -36,7 +60,7 @@ export async function generateMetadata({ params }: ProductDetailPageProps): Prom
 export default async function ProductDetailPage({ params }: ProductDetailPageProps) {
   const { locale, slug } = await params;
   const nav = await getTranslations({ locale, namespace: 'nav' });
-  const product = await getProductBySlug(slug);
+  const product = await localizedProduct(locale, slug);
   if (!product) notFound();
 
   const relatedProducts = await getRelatedProducts(product.id, product.category_id);
@@ -59,6 +83,7 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
   const averageRating = reviewRatings.length > 0
     ? reviewRatings.reduce((sum, review) => sum + (review.product_rating || 0), 0) / reviewRatings.length
     : undefined;
+  const shippingRates = hasRetailOffer ? await productShippingRates(product) : [];
 
   return (
     <div className="bg-white min-h-screen">
@@ -83,7 +108,19 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
         </div>
       </div>
 
-      <ProductDetailClient product={product} relatedProducts={relatedProducts} publicReviews={publicReviews} />
+      <ProductDetailClient
+        publicReviews={publicReviews}
+        product={{ ...product, import_data: { commerce_profile: {
+          sale_mode: commerceProfile.saleMode,
+          market_version: commerceProfile.marketVersion,
+          system_language: commerceProfile.systemLanguage,
+          streaming_setup: commerceProfile.streamingSetup,
+          plug_and_voltage: commerceProfile.plugAndVoltage,
+          warranty: commerceProfile.warranty,
+          duties: commerceProfile.duties,
+        } } }}
+        relatedProducts={relatedProducts}
+      />
 
       <PricingRFQWrapper
         basePrice={Number(product.price)}
@@ -105,6 +142,7 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
             price: Number(product.price),
             currency: product.currency || 'USD',
             sku: product.sku || product.slug,
+            slug: product.slug,
             category: category?.name || 'Electronics',
             availability: product.stock_status === 'in_stock' && product.inventory_quantity > 0
               ? 'in_stock'
@@ -119,11 +157,12 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
               reviewBody: review.body,
               rating: review.product_rating || 0,
             })),
+            shippingRates,
             additionalProperties: structuredDetail.specifications.map((item) => ({
               name: item.name,
               value: item.value,
             })),
-          })),
+          })).replace(/</g, '\\u003c'),
         }}
       />
       {/* Breadcrumb Schema */}

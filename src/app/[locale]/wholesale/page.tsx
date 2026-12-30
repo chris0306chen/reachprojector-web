@@ -1,3 +1,4 @@
+import { buildLocalizedAlternates } from '@/lib/seo';
 import type { Metadata } from 'next';
 import { ArrowDown, Check, MessageCircle } from 'lucide-react';
 import RFQForm from '@/components/b2b/RFQForm';
@@ -6,7 +7,7 @@ import { getWholesaleCopy } from '@/lib/wholesale-copy';
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const copy = getWholesaleCopy(locale);
-  return { title: `${copy.metadataTitle} | REACH PROJECTOR`, description: copy.metadataDescription };
+  return { alternates: buildLocalizedAlternates(locale, '/wholesale'), title: `${copy.metadataTitle} | REACH PROJECTOR`, description: copy.metadataDescription };
 }
 
 export default async function WholesalePage({ params }: { params: Promise<{ locale: string }> }) {

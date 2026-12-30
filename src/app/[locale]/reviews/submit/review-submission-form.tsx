@@ -14,30 +14,14 @@ export default function ReviewSubmissionForm({ locale }: { locale: string }) {
     setStatus('submitting')
     setMessage('')
     const form = new FormData(event.currentTarget)
-      const payload = {
-      token,
-      review_type: String(form.get('review_type') || 'product'),
-      product_rating: form.get('product_rating') ? Number(form.get('product_rating')) : null,
-      service_rating: form.get('service_rating') ? Number(form.get('service_rating')) : null,
-      title: String(form.get('title') || ''),
-      body: String(form.get('body') || ''),
-      display_name: String(form.get('display_name') || ''),
-      country: String(form.get('country') || ''),
-      company_name: String(form.get('company_name') || '') || null,
-      allow_public_name: form.get('allow_public_name') === 'on',
-      allow_public_company: form.get('allow_public_company') === 'on',
-      allow_public_image: form.get('allow_public_image') === 'on',
-      locale,
-    }
+    form.set('token', token)
+    form.set('locale', locale)
     try {
-      const image = form.get('image')
-      const requestBody = image instanceof File && image.size > 0 ? (() => { const multipart = new FormData(); Object.entries(payload).forEach(([key, value]) => multipart.append(key, String(value ?? ''))); multipart.append('image', image); return multipart })() : JSON.stringify(payload)
-      const response = await fetch('/api/reviews/submit', { method: 'POST', headers: requestBody instanceof FormData ? undefined : { 'Content-Type': 'application/json' }, body: requestBody })
+      const response = await fetch('/api/reviews/submit', { method: 'POST', body: form })
       const data = await response.json()
       if (!response.ok) throw new Error(data.error || 'Unable to submit review')
       setStatus('success')
-      setMessage('Thank you. Your review was submitted for moderation.')
-      event.currentTarget.reset()
+      setMessage(data.imageFailed ? 'Review received. Your photo could not be saved. Please contact support.' : 'Thank you. Your review was submitted for moderation.')
     } catch (error) {
       setStatus('error')
       setMessage(error instanceof Error ? error.message : 'Unable to submit review')
@@ -51,7 +35,7 @@ export default function ReviewSubmissionForm({ locale }: { locale: string }) {
       {!token && <p className="rounded-lg bg-amber-50 p-4 text-sm text-amber-800">Please open this page from a valid review invitation link.</p>}
       <div className="grid gap-5 sm:grid-cols-2">
         <label className="text-sm font-medium text-slate-700">Review type<select name="review_type" className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2.5" defaultValue="product"><option value="product">Product</option><option value="company">Company</option></select></label>
-        <label className="text-sm font-medium text-slate-700">Product rating<select name="product_rating" className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2.5" defaultValue="5"><option value="">Not applicable</option>{[5,4,3,2,1].map((value) => <option key={value} value={value}>{value} / 5</option>)}</select></label>
+        <label className="text-sm font-medium text-slate-700">Product rating<select name="product_rating" className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2.5" defaultValue=""><option value="">Not applicable</option>{[5,4,3,2,1].map((value) => <option key={value} value={value}>{value} / 5</option>)}</select></label>
         <label className="text-sm font-medium text-slate-700">Service rating<select name="service_rating" className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2.5" defaultValue=""><option value="">Not applicable</option>{[5,4,3,2,1].map((value) => <option key={value} value={value}>{value} / 5</option>)}</select></label>
         <label className="text-sm font-medium text-slate-700">Country<input required name="country" className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2.5" /></label>
       </div>

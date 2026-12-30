@@ -1,3 +1,4 @@
+import { buildLocalizedAlternates } from '@/lib/seo';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight, Building2, GraduationCap, Home, Layers3, PartyPopper, Theater } from 'lucide-react';
@@ -12,6 +13,7 @@ export async function generateMetadata({
   const { locale } = await params;
   const copy = getSolutionsCopy(locale);
   return {
+    alternates: buildLocalizedAlternates(locale, '/solutions'),
     title: `${copy.eyebrow} | REACH PROJECTOR`,
     description: copy.description,
   };
