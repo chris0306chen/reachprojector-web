@@ -8,6 +8,8 @@ test('legacy links retain locale and point to the exact edition', async () => {
   for (const [path, destination] of [
     ['/home', '/en'],
     ['/shop', '/en/products'],
+    ['/products/hisense-vidda-c5-master-4k', '/en/products/hisense-vidda-c5-master-4k-laser-projector'],
+    ['/ru/products/hisense-vidda-c5-master-4k', '/ru/products/hisense-vidda-c5-master-4k-laser-projector'],
     ['/products/1', '/en/products/xgimi-x50-ultra-max-4k-laser-projector'],
     ['/es/products/VIDDA-C5-ULTRA', '/es/products/vidda-c5-ultra-4k-rgb-laser-projector'],
     ['/ru/products/VIDDA-M2-PRO', '/ru/products/vidda-m2-pro-projector'],
