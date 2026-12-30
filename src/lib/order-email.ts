@@ -1,6 +1,18 @@
 import { sendEmail } from '@/lib/email';
 
 const businessEmail = 'info@reachtronics.com';
+
+export function orderRecipients(customerEmail?: string | null) {
+  const to = customerEmail && validEmail(customerEmail) ? customerEmail : businessEmail;
+  const backup = process.env.ORDER_NOTIFICATION_BCC?.trim().toLowerCase();
+  const copies = [businessEmail];
+  if (backup && validEmail(backup) && !/[<>,;]/.test(backup) && backup !== businessEmail) {
+    copies.push(backup);
+  }
+  const bcc = copies.filter(address => address !== to.toLowerCase());
+  return { to, bcc: bcc.length ? bcc : undefined };
+}
+
 const trackingLink = `
   <p><a href="https://www.reachprojector.com/en/order-lookup" style="display:inline-block;background:#0f172a;color:white;padding:12px 20px;border-radius:6px;text-decoration:none">Track Order</a></p>
   <p>Copy the order number above exactly as shown and enter the email used for payment. No account is needed.</p>`;
@@ -11,7 +23,7 @@ export async function alertPaymentIssue(provider: 'stripe' | 'paypal', reference
   console.error('Payment requires review:', provider, ref, reason);
   try {
     await sendEmail({
-      to: businessEmail,
+      ...orderRecipients(),
       idempotencyKey: `payment-review/${provider}/${ref}/${reason}`,
       subject: `[REACH] ${provider} payment needs review: ${ref}`,
       html: `<p>${escapeHtml(reason)} — ${provider} reference: ${ref}</p><p>Compare the payment dashboard with the website orders before fulfillment. Do not charge the buyer again.</p>`,
@@ -47,8 +59,6 @@ function validEmail(value: string | null): value is string {
 }
 
 export async function sendOrderConfirmation(input: OrderConfirmationInput): Promise<void> {
-  const customerEmail = validEmail(input.customerEmail) ? input.customerEmail : null;
-  const recipient = customerEmail || businessEmail;
   const method = input.paymentMethod === 'stripe' ? 'Card (Stripe)' : 'PayPal';
   const paymentEntityDisclosure = input.paymentMethod === 'stripe'
     ? 'Card payments are processed by HK REACH SOURCING LIMITED through Stripe.'
@@ -56,9 +66,8 @@ export async function sendOrderConfirmation(input: OrderConfirmationInput): Prom
   const seller = input.paymentMethod === 'paypal' ? 'Quanzhou Reach Technology Co., Ltd.' : '';
 
   await sendEmail({
-    to: recipient,
+    ...orderRecipients(input.customerEmail),
     idempotencyKey: `order-confirmation/${input.orderId}`,
-    bcc: customerEmail ? businessEmail : undefined,
     replyTo: businessEmail,
     subject: `REACH PROJECTOR order confirmation ${input.orderId}`,
     html: `
@@ -91,11 +100,9 @@ interface ShippingNotificationInput {
 }
 
 export async function sendShippingNotification(input: ShippingNotificationInput): Promise<void> {
-  if (!validEmail(input.customerEmail)) return;
   await sendEmail({
-    to: input.customerEmail,
-    bcc: 'info@reachtronics.com',
-    replyTo: 'info@reachtronics.com',
+    ...orderRecipients(input.customerEmail),
+    replyTo: businessEmail,
     subject: `REACH PROJECTOR order shipped ${input.orderId}`,
     html: `
       <div style="font-family:Arial,sans-serif;max-width:620px;margin:auto;color:#0f172a">
