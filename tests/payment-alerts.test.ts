@@ -42,17 +42,40 @@ function harness(failure: 'db' | 'mail' | 'none') {
   runInNewContext(ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText, {
     exports: api, require: (key: string) => modules[key], console, Buffer, process: { env: { STRIPE_WEBHOOK_SECRET: secret } },
   });
-  const payload = JSON.stringify({ id: 'evt_fixture', type: 'checkout.session.async_payment_succeeded', data: { object: {
-    id: 'cs_test_fixture', payment_status: 'paid', amount_total: 500, currency: 'usd',
-    metadata: { product_id: 'a', country_code: 'US', quantity: '1' },
-    shipping_details: { name: 'Fixture', address: { country: 'US', line1: 'Fixture', city: 'Fixture' } },
-  } } });
-  const t = Math.floor(Date.now() / 1000);
-  const signature = crypto.createHmac('sha256', secret).update(t + '.' + payload).digest('hex');
-  return { notices, send: (sig = signature) => api.POST!({
-    headers: new Headers({ 'stripe-signature': 't=' + t + ',v1=' + sig }), text: async () => payload,
-  }) };
+  function send(sig?: string, type = 'checkout.session.async_payment_succeeded', payment_status = 'paid') {
+    const payload = JSON.stringify({ id: 'evt_fixture', type, data: { object: {
+      id: 'cs_test_fixture', payment_status, amount_total: 500, currency: 'usd',
+      metadata: { product_id: 'a', country_code: 'US', quantity: '1' },
+      shipping_details: { name: 'Fixture', address: { country: 'US', line1: 'Fixture', city: 'Fixture' } },
+    } } });
+    const t = Math.floor(Date.now() / 1000);
+    const signature = crypto.createHmac('sha256', secret).update(t + '.' + payload).digest('hex');
+    return api.POST!({
+      headers: new Headers({ 'stripe-signature': 't=' + t + ',v1=' + (sig ?? signature) }), text: async () => payload,
+    });
+  }
+  return { notices, send, saved: () => saved };
 }
+
+test('unpaid checkout waits for settlement, failed payments never fulfill, repeated success confirms once', async () => {
+  for (const delayed of [true, false]) {
+    const app = harness('none');
+    const complete = 'checkout.session.completed';
+    if (delayed) {
+      await app.send(undefined, complete, 'unpaid');
+      assert.equal(app.saved(), false);
+      assert.deepEqual(app.notices, []);
+    }
+    await app.send(undefined, delayed ? 'checkout.session.async_payment_succeeded' : complete);
+    await app.send();
+    assert.equal(app.saved(), true);
+    assert.deepEqual(app.notices, ['confirmed']);
+  }
+  const failed = harness('none');
+  await failed.send(undefined, 'checkout.session.async_payment_failed', 'unpaid');
+  assert.equal(failed.saved(), false);
+  assert.deepEqual(failed.notices, []);
+});
 
 test('unverified callbacks cannot trigger mail; paid database failures alert and permit retry', async () => {
   const app = harness('db');
