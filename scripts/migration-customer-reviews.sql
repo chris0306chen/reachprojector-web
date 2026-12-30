@@ -104,7 +104,7 @@ alter table public.reviews add column if not exists invitation_id uuid reference
 create unique index if not exists reviews_single_use_invitation on public.reviews(invitation_id);
 
 create or replace function public.consume_review_invitation() returns trigger
-language plpgsql set search_path = '' as $
+language plpgsql set search_path = '' as $consume$
 begin
   update public.review_invitations i set used_at = now(), status = 'used'
   where i.id = new.invitation_id and i.review_transaction_id = new.review_transaction_id
@@ -115,7 +115,7 @@ begin
   if not found then raise exception 'Invitation unavailable' using errcode = 'P0001'; end if;
   return new;
 end;
-$;
+$consume$;
 drop trigger if exists consume_review_invitation on public.reviews;
 create trigger consume_review_invitation before insert on public.reviews
 for each row execute function public.consume_review_invitation();
