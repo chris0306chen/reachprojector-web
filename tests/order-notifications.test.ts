@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { POST as testDelivery } from '../src/app/api/admin/email-test/route';
 import { orderRecipients, alertPaymentIssue, sendOrderConfirmation, sendShippingNotification } from '../src/lib/order-email';
 
 test('orders and alerts copy both internal inboxes privately, once per recipient', async t => {
@@ -18,10 +19,13 @@ test('orders and alerts copy both internal inboxes privately, once per recipient
   await sendOrderConfirmation({ ...order, paymentMethod: 'stripe', amount: '1', currency: 'USD', quantity: 1 });
   await sendShippingNotification({ ...order, shippingMethod: 'test', trackingNumber: 'fixture' });
   await alertPaymentIssue('stripe', 'fixture', 'test');
-  assert.equal(messages.length, 3);
+  const response = await testDelivery();
+  assert.equal(response.status, 200);
+  assert.ok(!(await response.text()).includes(backup));
+  assert.equal(messages.length, 4);
   for (const [index, { to, bcc, ...visible }] of messages.entries()) {
-    assert.deepEqual(to, [index === 2 ? primary : buyer]);
-    assert.deepEqual(bcc, index === 2 ? [backup] : [primary, backup]);
+    assert.deepEqual(to, [index >= 2 ? primary : buyer]);
+    assert.deepEqual(bcc, index >= 2 ? [backup] : [primary, backup]);
     assert.ok(!JSON.stringify(visible).includes(backup));
   }
   assert.deepEqual(orderRecipients(null), { to: primary, bcc: [backup] });
