@@ -10,6 +10,7 @@ const nextConfig: NextConfig = {
   async redirects() {
     // Only legacy paths with a verified live destination. Keep the two M2 editions separate.
     const aliases = {
+      'hisense-vidda-c5-master-4k': 'hisense-vidda-c5-master-4k-laser-projector',
       'DRAFT-MWLKHKHQ': 'vidda-big-eye-m2-pro-flagship-edition-4k-triple-laser-projector-1800-cvia-lumens-1-3-optical-zoom-360-gimbal',
       'VIDDA-M2-PRO': 'vidda-m2-pro-projector',
       'VIDDA-C5-ULTRA': 'vidda-c5-ultra-4k-rgb-laser-projector',
