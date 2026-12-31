@@ -32,7 +32,7 @@ function buildAlternates(path: string) {
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticPaths = [
-    '', '/products', '/about', '/contact', '/wholesale',
+    '', '/products', '/about', '/contact', '/wholesale', '/reviews',
     '/oem-modules', '/oem-modules/embedded-display', '/oem-modules/3d-printing', '/oem-modules/industrial-work-guidance', '/oem-modules/interactive-education', '/oem-modules/logo-projection',
     '/shipping-policy', '/returns-refunds', '/warranty', '/privacy', '/terms',
   ]

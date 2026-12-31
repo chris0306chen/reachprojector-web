@@ -37,3 +37,5 @@ jobs:
       - run: pnpm exec tsx --test tests/*.test.ts
       - run: node scripts/verify-paypal-capture-sandbox.cjs setup
       - run: node tests/paid-order-database.cjs
+      - run: pnpm exec tsx --test tests/reviews/*.test.ts
+      - run: node tests/reviews/database.cjs
