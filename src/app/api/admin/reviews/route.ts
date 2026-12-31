@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
-import { getSupabaseClient } from '@/storage/database/supabase-client'
+import { getReviewClient } from '@/lib/review-client'
 import { getCurrentUser, hasPermission } from '@/lib/auth'
 
 const listSchema = z.object({
@@ -30,7 +30,7 @@ export async function GET(request: NextRequest) {
   const parsed = listSchema.safeParse(Object.fromEntries(new URL(request.url).searchParams))
   if (!parsed.success) return NextResponse.json({ error: 'Invalid review query' }, { status: 400 })
   try {
-    let query = getSupabaseClient().from('reviews').select('*, review_media(*), review_responses(*)').order('submitted_at', { ascending: false }).limit(parsed.data.limit)
+    let query = getReviewClient().from('reviews').select('*, review_media(*), review_responses(*)').order('submitted_at', { ascending: false }).limit(parsed.data.limit)
     if (parsed.data.status) query = query.eq('moderation_status', parsed.data.status)
     if (parsed.data.review_type) query = query.eq('review_type', parsed.data.review_type)
     const { data, error } = await query
@@ -49,7 +49,7 @@ export async function PATCH(request: NextRequest) {
     const parsed = updateSchema.safeParse(await request.json())
     if (!parsed.success) return NextResponse.json({ error: 'Invalid review update' }, { status: 400 })
     const { id, response, response_public, ...changes } = parsed.data
-    const db = getSupabaseClient()
+    const db = getReviewClient()
     const now = new Date().toISOString()
     const update = {
       ...changes,

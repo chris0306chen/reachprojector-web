@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { getSupabaseClient } from '@/storage/database/supabase-client'
+import { getReviewClient } from '@/lib/review-client'
 import { hashReviewInvitationToken } from '@/lib/reviews'
 import { allowReviewSubmission, getClientIp } from '@/lib/review-security'
 import { reviewSubmissionSchema } from '@/lib/review-validation'
@@ -32,7 +32,7 @@ export async function POST(request: Request) {
     const parsed = reviewSubmissionSchema.safeParse(rawInput)
     if (!parsed.success) return NextResponse.json({ error: 'Please complete the required review fields.', issues: parsed.error.flatten() }, { status: 400 })
     const input = parsed.data
-    const db = getSupabaseClient()
+    const db = getReviewClient()
     const now = new Date().toISOString()
     const { data: invitation, error: invitationError } = await db
       .from('review_invitations')

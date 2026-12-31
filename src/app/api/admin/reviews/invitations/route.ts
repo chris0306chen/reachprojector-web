@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
-import { getSupabaseClient } from '@/storage/database/supabase-client'
+import { getReviewClient } from '@/lib/review-client'
 import { createReviewInvitationToken, hashReviewInvitationToken } from '@/lib/reviews'
 import { getCurrentUser, hasPermission } from '@/lib/auth'
 
@@ -28,7 +28,7 @@ export async function POST(request: Request) {
     const input = parsed.data
     const token = createReviewInvitationToken()
     const expiresAt = new Date(Date.now() + input.expires_in_days * 86400000).toISOString()
-    const db = getSupabaseClient()
+    const db = getReviewClient()
     const { data: transaction, error: transactionError } = await db.from('review_transactions').insert({
       product_id: input.product_id || null,
       order_id: input.order_id || null,

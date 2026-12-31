@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from 'node:crypto'
-import { getSupabaseClient } from '@/storage/database/supabase-client'
+import { getReviewClient } from '@/lib/review-client'
 
 export const REVIEW_CHANNELS = ['website', 'Alibaba', 'WhatsApp', 'manual'] as const
 export type ReviewChannel = typeof REVIEW_CHANNELS[number]
@@ -33,7 +33,7 @@ export function createReviewInvitationToken(): string {
 }
 
 export async function getPublicProductReviews(productId: string): Promise<PublicReview[]> {
-  const { data, error } = await getSupabaseClient()
+  const { data, error } = await getReviewClient()
     .from('reviews')
     .select('id, review_type, product_id, product_rating, service_rating, title, body, display_name, country, company_name, locale, allow_public_name, allow_public_company, allow_public_image, submitted_at, published_at, review_media(id, storage_path, alt_text, is_public), review_responses(body, is_public)')
     .eq('verification_status', 'verified')
@@ -47,7 +47,7 @@ export async function getPublicProductReviews(productId: string): Promise<Public
 }
 
 export async function getPublicCompanyReviews(): Promise<PublicReview[]> {
-  const { data, error } = await getSupabaseClient()
+  const { data, error } = await getReviewClient()
     .from('reviews')
     .select('id, review_type, product_id, product_rating, service_rating, title, body, display_name, country, company_name, locale, allow_public_name, allow_public_company, allow_public_image, submitted_at, published_at, review_media(id, storage_path, alt_text, is_public), review_responses(body, is_public)')
     .eq('verification_status', 'verified')
@@ -60,7 +60,7 @@ export async function getPublicCompanyReviews(): Promise<PublicReview[]> {
 }
 
 async function addSignedMediaUrls(rows: Array<Record<string, unknown>>): Promise<PublicReview[]> {
-  const db = getSupabaseClient()
+  const db = getReviewClient()
   return Promise.all(rows.map(async (row) => {
     const { review_media, review_responses, allow_public_image, allow_public_company, ...fields } = row
     const media = allow_public_image === true && Array.isArray(review_media) ? review_media : []
